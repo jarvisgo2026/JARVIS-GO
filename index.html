@@ -32,6 +32,7 @@ input,select{width:100%;padding:12px;background:#071321;color:white;border:1px s
 .signal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .signal>div{padding:13px;border-radius:9px;background:#102c28}
 .signal .sell{background:#301c25}
+.liveprice{font-size:27px;font-weight:bold;margin:10px 0}
 footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
 [hidden]{display:none!important}
 @media(min-width:750px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:24px}.chartbox{height:560px}}
@@ -41,7 +42,7 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
 <header>
  <div class="brand">JARVIS <span>GO</span></div>
  <div class="tag">TRADING INTELLIGENCE</div>
- <div class="status">● TERMINAL ONLINE | LIVE CHART MODULE</div>
+ <div class="status" id="terminalStatus">● TERMINAL ONLINE | LIVE DATA CONNECTING</div>
 </header>
 
 <nav>
@@ -57,8 +58,21 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
  <div class="grid">
   <div class="card"><div class="muted">SELECTED MARKET</div><div class="value blue" id="selectedSymbol">XAUUSD</div><div class="muted" id="selectedName">GOLD</div></div>
   <div class="card"><div class="muted">TIMEFRAME</div><div class="value" id="selectedTime">15 MIN</div><div class="muted">TradingView</div></div>
-  <div class="card"><div class="muted">AI STATUS</div><div class="value green">READY</div><div class="muted">AI connection pending</div></div>
+  <div class="card"><div class="muted">AI STATUS</div><div class="value green">READY</div><div class="muted">AI engine connection pending</div></div>
   <div class="card"><div class="muted">TRADE STATUS</div><div class="value">WAIT</div><div class="muted">No verified signal</div></div>
+ </div>
+
+ <div class="card">
+  <h2>iTick LIVE CRYPTO DATA</h2>
+  <div class="muted">BTCUSDT · Bitcoin / USDT</div>
+  <div class="liveprice blue" id="btcPrice">Connecting...</div>
+  <div id="btcChange" class="muted">Waiting for market data...</div>
+  <div class="grid" style="margin-top:12px">
+   <div><div class="muted">24H HIGH</div><div class="value" id="btcHigh">—</div></div>
+   <div><div class="muted">24H LOW</div><div class="value" id="btcLow">—</div></div>
+  </div>
+  <p class="muted" id="btcUpdated">Connecting to JARVIS GO API...</p>
+  <button class="action" onclick="getCryptoQuote()">REFRESH LIVE PRICE</button>
  </div>
 
  <div class="card">
@@ -91,7 +105,7 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
  </div>
  <div class="card">
   <h2>JARVIS INTELLIGENCE</h2>
-  <p class="muted">TradingView chart module is available. Connect an AI analysis service and market data feed to generate verified SMC, ICT, Price Action and trade signals.</p>
+  <p class="muted">TradingView chart and iTick BTCUSDT quote connection. AI analysis engine is not connected yet.</p>
   <button class="action" onclick="showPage('analysis',document.querySelectorAll('nav button')[1])">OPEN AI ANALYSIS</button>
  </div>
 </main>
@@ -139,6 +153,8 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
 <script>
 let currentSymbol='OANDA:XAUUSD';
 let currentTime='15';
+
+const API_URL='https://jarvis-go-api.yewaleashish8.workers.dev/api/crypto/quote';
 
 function showPage(page,button){
  document.querySelectorAll('main').forEach(x=>x.hidden=true);
@@ -191,6 +207,43 @@ function loadChart(){
  });
 }
 
+async function getCryptoQuote(){
+ const price=document.getElementById('btcPrice');
+ const change=document.getElementById('btcChange');
+ const updated=document.getElementById('btcUpdated');
+ try{
+  updated.textContent='Updating live data...';
+  const response=await fetch(API_URL,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();
+  if(!result.success||!result.data||!result.data.data)throw new Error('Invalid API response');
+
+  const d=result.data.data;
+  const last=Number(d.ld);
+  const high=Number(d.h);
+  const low=Number(d.l);
+  const percent=Number(d.chp);
+  const difference=Number(d.ch);
+
+  if(!Number.isFinite(last))throw new Error('Price unavailable');
+
+  price.textContent='$'+last.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('btcHigh').textContent=Number.isFinite(high)?'$'+high.toLocaleString('en-US'):'—';
+  document.getElementById('btcLow').textContent=Number.isFinite(low)?'$'+low.toLocaleString('en-US'):'—';
+
+  const positive=percent>=0;
+  change.className=positive?'green':'red';
+  change.textContent=(positive?'+':'')+difference.toFixed(2)+' ('+(positive?'+':'')+percent.toFixed(2)+'%)';
+  updated.textContent='● LIVE · Updated: '+new Date().toLocaleTimeString();
+  document.getElementById('terminalStatus').textContent='● TERMINAL ONLINE | iTick DATA CONNECTED';
+ }catch(error){
+  updated.textContent='Connection error: '+error.message;
+  price.textContent='Data unavailable';
+  change.textContent='Please check API connection';
+  document.getElementById('terminalStatus').textContent='● API CONNECTION ERROR';
+ }
+}
+
 function calculateRisk(){
  const balance=Number(document.getElementById('balance').value);
  const pct=Number(document.getElementById('riskpct').value);
@@ -209,7 +262,9 @@ script.onerror=()=>{
  document.getElementById('tvchart').innerHTML='<p style="padding:20px;color:#ff6878">TradingView could not load. Check your internet connection.</p>';
 };
 document.head.appendChild(script);
+
+getCryptoQuote();
+setInterval(getCryptoQuote,5000);
 </script>
 </body>
 </html>
-
