@@ -89,7 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
    <button class="active" disabled>H4</button>
    <button class="active" disabled>D1</button>
   </div>
-  <div class="muted">All timeframes are checked together for trend confluence.</div>
+  <div class="muted">All seven timeframes are checked together. M30 and H4 are built from M15 candles.</div>
   <div style="height:15px"></div>
   <button class="primary" id="runBtn" onclick="runAnalysis()">RUN MULTI-TIMEFRAME ANALYSIS</button>
   <div id="message"></div>
@@ -147,15 +147,23 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <script>
 const API="https://jarvis-go-api.yewaleashish8.workers.dev";
+
 const MARKETS={
  GOLD:{code:"XAUUSD",type:"forex",tv:"OANDA:XAUUSD"},
  BTC:{code:"BTCUSDT",type:"crypto",tv:"BINANCE:BTCUSDT"},
  EURUSD:{code:"EURUSD",type:"forex",tv:"OANDA:EURUSD"}
 };
+
 const TFS=[
- {name:"M1",k:1},{name:"M5",k:2},{name:"M15",k:3},
- {name:"M30",k:4},{name:"H1",k:5},{name:"H4",k:7},{name:"D1",k:8}
+ {name:"M1",minutes:1},
+ {name:"M5",minutes:5},
+ {name:"M15",minutes:15},
+ {name:"M30",minutes:30},
+ {name:"H1",minutes:60},
+ {name:"H4",minutes:240},
+ {name:"D1",minutes:1440}
 ];
+
 let current="GOLD";
 let lastAnalysis=null;
 
@@ -163,25 +171,34 @@ function fmt(n){
  if(!Number.isFinite(Number(n)))return "--";
  return Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
 }
-function setMessage(s){document.getElementById("message").textContent=s}
+
+function setMessage(s){
+ document.getElementById("message").textContent=s;
+}
+
 function quoteUrl(m){
  return API+(m.type==="crypto"?"/api/crypto/quote":"/api/forex/quote")+"?code="+m.code;
 }
-function candleUrl(m,k){
- return API+(m.type==="crypto"?"/api/crypto/kline":"/api/forex/kline")+"?code="+m.code+"&kType="+k+"&limit=120";
+
+function candleUrl(m,k,limit=120){
+ return API+(m.type==="crypto"?"/api/crypto/kline":"/api/forex/kline")+
+ "?code="+m.code+"&kType="+k+"&limit="+limit;
 }
+
 async function getJSON(url){
  const r=await fetch(url,{cache:"no-store"});
  if(!r.ok)throw new Error("HTTP "+r.status);
  const j=await r.json();
- if(j.success===false)throw new Error(j.message||"API request failed");
+ if(j.success===false)throw new Error(j.message||j.error||"API request failed");
  return j;
 }
+
 function quoteValue(j){
  let d=j?.data?.data??j?.data??j;
  if(Array.isArray(d))d=d[0]||{};
  return Number(d.ld??d.last??d.c??d.close??d.price??d.p);
 }
+
 async function refreshQuotes(){
  for(const [key,id] of [["GOLD","gold"],["BTC","btc"],["EURUSD","eur"]]){
   try{
@@ -195,89 +212,198 @@ async function refreshQuotes(){
   }
  }
 }
+
 function selectAsset(a,btn){
  if(!MARKETS[a])return;
  current=a;
  document.getElementById("assetSelect").value=a;
+
  document.querySelectorAll(".controls button").forEach(b=>{
   if(["GOLD","BTC","EURUSD"].includes(b.textContent.trim()))b.classList.remove("active");
  });
+
  if(btn)btn.classList.add("active");
+
  const m=MARKETS[a];
  document.getElementById("chartFrame").src=
  "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(m.tv)+
  "&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=101b2c&theme=dark&style=1&timezone=Asia%2FKolkata";
 }
+
 function normalizeCandles(j){
  let a=j?.data?.data??j?.data??j?.candles??[];
+
  if(!Array.isArray(a))a=a?.data??a?.candles??[];
+
  return a.map(x=>({
-  o:Number(x.o??x.open),h:Number(x.h??x.high),
-  l:Number(x.l??x.low),c:Number(x.c??x.close),
-  t:Number(x.t??x.time??x.timestamp),v:Number(x.v??x.volume??0)
- })).filter(x=>[x.o,x.h,x.l,x.c].every(Number.isFinite));
+  o:Number(x.o??x.open),
+  h:Number(x.h??x.high),
+  l:Number(x.l??x.low),
+  c:Number(x.c??x.close),
+  t:Number(x.t??x.time??x.timestamp),
+  v:Number(x.v??x.volume??0)
+ })).filter(x=>
+  [x.o,x.h,x.l,x.c,x.t].every(Number.isFinite)
+ ).sort((a,b)=>a.t-b.t);
 }
+
+/* Build M30 and H4 candles from M15 data */
+function aggregateCandles(candles,periodMinutes){
+ const interval=periodMinutes*60*1000;
+ const buckets=new Map();
+
+ for(const c of candles){
+  const bucketTime=Math.floor(c.t/interval)*interval;
+
+  if(!buckets.has(bucketTime)){
+   buckets.set(bucketTime,{
+    o:c.o,
+    h:c.h,
+    l:c.l,
+    c:c.c,
+    t:bucketTime,
+    v:c.v||0
+   });
+  }else{
+   const b=buckets.get(bucketTime);
+   b.h=Math.max(b.h,c.h);
+   b.l=Math.min(b.l,c.l);
+   b.c=c.c;
+   b.v+=(c.v||0);
+  }
+ }
+
+ return Array.from(buckets.values()).sort((a,b)=>a.t-b.t);
+}
+
 function ema(values,period){
  if(values.length<period)return null;
- let k=2/(period+1),e=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
- for(let i=period;i<values.length;i++)e=values[i]*k+e*(1-k);
+
+ const k=2/(period+1);
+ let e=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+
+ for(let i=period;i<values.length;i++){
+  e=values[i]*k+e*(1-k);
+ }
+
  return e;
 }
+
 function analyzeTF(c){
- if(c.length<30)throw new Error("Insufficient candle history");
- const closes=c.map(x=>x.c),last=c[c.length-1],prev=c[c.length-2];
- const e9=ema(closes,9),e21=ema(closes,21);
- let trend="SIDEWAYS",bias="NEUTRAL";
+ if(c.length<30)throw new Error("Insufficient candle history: "+c.length);
+
+ const closes=c.map(x=>x.c);
+ const last=c[c.length-1];
+ const prev=c[c.length-2];
+
+ const e9=ema(closes,9);
+ const e21=ema(closes,21);
+
+ let trend="SIDEWAYS";
+ let bias="NEUTRAL";
+
  if(e9!==null&&e21!==null){
-  if(last.c>e9&&e9>e21){trend="BULLISH";bias="BUY"}
-  else if(last.c<e9&&e9<e21){trend="BEARISH";bias="SELL"}
+  if(last.c>e9&&e9>e21){
+   trend="BULLISH";
+   bias="BUY";
+  }else if(last.c<e9&&e9<e21){
+   trend="BEARISH";
+   bias="SELL";
+  }
  }
+
  const prior=c.slice(-21,-1);
  const high=Math.max(...prior.map(x=>x.h));
  const low=Math.min(...prior.map(x=>x.l));
+
  let structure="RANGE";
+
  if(last.c>high)structure="BOS BULLISH";
  else if(last.c<low)structure="BOS BEARISH";
  else if(prev.c>prev.o&&last.c<prev.l)structure="POSSIBLE CHoCH";
  else if(prev.c<prev.o&&last.c>prev.h)structure="POSSIBLE CHoCH";
+
  const sweepHigh=last.h>high&&last.c<high;
  const sweepLow=last.l<low&&last.c>low;
- let sweep=sweepHigh?"BUY-SIDE LIQUIDITY SWEPT":sweepLow?"SELL-SIDE LIQUIDITY SWEPT":"NO CLEAR SWEEP";
+
+ let sweep=sweepHigh
+  ?"BUY-SIDE LIQUIDITY SWEPT"
+  :sweepLow
+  ?"SELL-SIDE LIQUIDITY SWEPT"
+  :"NO CLEAR SWEEP";
+
  let fvg="NO CLEAR FVG";
- const a=c[c.length-3],b=c[c.length-2],z=c[c.length-1];
+
+ const a=c[c.length-3];
+ const z=c[c.length-1];
+
  if(a.h<z.l)fvg="BULLISH FVG";
  else if(a.l>z.h)fvg="BEARISH FVG";
+
  const swingHigh=Math.max(...c.slice(-30).map(x=>x.h));
  const swingLow=Math.min(...c.slice(-30).map(x=>x.l));
  const mid=(swingHigh+swingLow)/2;
- const zone=last.c>mid?"PREMIUM":last.c<mid?"DISCOUNT":"EQUILIBRIUM";
+
+ const zone=last.c>mid
+  ?"PREMIUM"
+  :last.c<mid
+  ?"DISCOUNT"
+  :"EQUILIBRIUM";
+
  const atr=c.slice(-14).reduce((s,x)=>s+(x.h-x.l),0)/14;
- return {trend,bias,structure,sweep,fvg,zone,atr,price:last.c,high:swingHigh,low:swingLow,ema9:e9,ema21:e21,last};
+
+ return {
+  trend,bias,structure,sweep,fvg,zone,atr,
+  price:last.c,high:swingHigh,low:swingLow,
+  ema9:e9,ema21:e21,last,candleCount:c.length
+ };
 }
+
 function getSession(){
- const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"UTC",
+  hour:"2-digit",
+  minute:"2-digit",
+  hour12:false
+ }).formatToParts(new Date());
+
  const h=Number(parts.find(x=>x.type==="hour").value);
+
  if(h>=7&&h<10)return "LONDON OPEN WINDOW (APPROX)";
  if(h>=12&&h<16)return "NEW YORK WINDOW (APPROX)";
  if(h>=0&&h<7)return "ASIA WINDOW (APPROX)";
+
  return "OUTSIDE MAIN WINDOWS";
 }
+
 function renderTF(results){
  document.getElementById("tfRows").innerHTML=results.map(r=>
- `<tr><td>${r.tf}</td><td class="${r.a.trend==="BULLISH"?"buy":r.a.trend==="BEARISH"?"sell":"wait"}">${r.a.trend}</td><td>${r.a.bias}</td><td>${r.a.structure}</td></tr>`
+  `<tr>
+   <td>${r.tf}</td>
+   <td class="${r.a.trend==="BULLISH"?"buy":r.a.trend==="BEARISH"?"sell":"wait"}">${r.a.trend}</td>
+   <td>${r.a.bias}</td>
+   <td>${r.a.structure}</td>
+  </tr>`
  ).join("");
 }
+
 function tile(name,value){
  return `<div class="tile">${name}<b>${value}</b></div>`;
 }
+
 function renderSMC(a){
  document.getElementById("smcGrid").innerHTML=
- tile("Market Structure",a.structure)+tile("Liquidity Sweep",a.sweep)+
- tile("Fair Value Gap",a.fvg)+tile("Order Block","Approximate candle zone only")+
- tile("Premium / Discount",a.zone)+tile("ICT Session",getSession());
+ tile("Market Structure",a.structure)+
+ tile("Liquidity Sweep",a.sweep)+
+ tile("Fair Value Gap",a.fvg)+
+ tile("Order Block","Approximate candle zone only")+
+ tile("Premium / Discount",a.zone)+
+ tile("ICT Session",getSession());
 }
+
 function renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason){
  const cls=direction==="BUY"?"buy":direction==="SELL"?"sell":"wait";
+
  document.getElementById("tradeCard").innerHTML=`
  <div class="muted">MULTI-TIMEFRAME TRADE SETUP</div>
  <div class="price ${cls}">${direction}</div>
@@ -288,79 +414,225 @@ function renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason){
   <div class="tile">Target 2<b>${fmt(tp2)}</b></div>
   <div class="tile">Target 3<b>${fmt(tp3)}</b></div>
   <div class="tile">Confluence Score<b>${score}/100</b></div>
- </div><p class="muted">${reason}</p>`;
+ </div>
+ <p class="muted">${reason}</p>`;
 }
+
 function renderScenarios(a,direction,entry,sl,tp1,tp2,tp3){
  const risk=Math.max(a.atr*.25,Math.abs(entry-sl));
- const buyEntry=a.price,buySL=a.price-risk,buyTP=a.price+risk*2;
- const sellEntry=a.price,sellSL=a.price+risk,sellTP=a.price-risk*2;
+ const buyEntry=a.price;
+ const buySL=a.price-risk;
+ const buyTP=a.price+risk*2;
+ const sellEntry=a.price;
+ const sellSL=a.price+risk;
+ const sellTP=a.price-risk*2;
+
  document.getElementById("scenarios").innerHTML=
- `<div class="tile buy">BUY Scenario<b>${a.trend==="BULLISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(buyEntry)}<br>SL: ${fmt(buySL)}<br>TP: ${fmt(buyTP)}</div>`+
- `<div class="tile sell">SELL Scenario<b>${a.trend==="BEARISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(sellEntry)}<br>SL: ${fmt(sellSL)}<br>TP: ${fmt(sellTP)}</div>`+
- `<div class="tile wait">WAIT Scenario<b>${direction==="WAIT"?"ACTIVE":"MONITOR"}</b>Wait for candle close and confirmation.</div>`;
+ `<div class="tile buy">
+  BUY Scenario
+  <b>${a.trend==="BULLISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>
+  Entry: ${fmt(buyEntry)}<br>SL: ${fmt(buySL)}<br>TP: ${fmt(buyTP)}
+ </div>`+
+ `<div class="tile sell">
+  SELL Scenario
+  <b>${a.trend==="BEARISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>
+  Entry: ${fmt(sellEntry)}<br>SL: ${fmt(sellSL)}<br>TP: ${fmt(sellTP)}
+ </div>`+
+ `<div class="tile wait">
+  WAIT Scenario
+  <b>${direction==="WAIT"?"ACTIVE":"MONITOR"}</b>
+  Wait for candle close and confirmation.
+ </div>`;
 }
+
+/* Fetch only confirmed provider kTypes */
+async function fetchTimeframeCandles(m,k,limit=120){
+ const j=await getJSON(candleUrl(m,k,limit));
+ return normalizeCandles(j);
+}
+
+async function loadAllTimeframes(m){
+ setMessage("Loading M15 history and confirmed timeframes...");
+
+ /* M15 is fetched once with 600 candles for M15, M30 and H4 */
+ const requests=await Promise.all([
+  fetchTimeframeCandles(m,1,120),
+  fetchTimeframeCandles(m,2,120),
+  fetchTimeframeCandles(m,3,600),
+  fetchTimeframeCandles(m,5,120),
+  fetchTimeframeCandles(m,8,120)
+ ]);
+
+ const m1=requests[0];
+ const m5=requests[1];
+ const m15=requests[2];
+ const h1=requests[3];
+ const d1=requests[4];
+
+ if(m15.length<30){
+  throw new Error("M15 history returned only "+m15.length+" candles.");
+ }
+
+ const m30=aggregateCandles(m15,30);
+ const h4=aggregateCandles(m15,240);
+
+ const all={
+  M1:m1,
+  M5:m5,
+  M15:m15,
+  M30:m30,
+  H1:h1,
+  H4:h4,
+  D1:d1
+ };
+
+ const results=[];
+
+ for(const tf of TFS){
+  const candles=all[tf.name];
+
+  if(!candles||candles.length<30){
+   throw new Error(
+    tf.name+" has only "+(candles?candles.length:0)+
+    " candles. At least 30 are required."
+   );
+  }
+
+  results.push({
+   tf:tf.name,
+   a:analyzeTF(candles),
+   candles
+  });
+ }
+
+ return results;
+}
+
 async function runAnalysis(){
  const btn=document.getElementById("runBtn");
- btn.disabled=true;setMessage("Loading candles across 7 timeframes...");
+
+ btn.disabled=true;
+ setMessage("Loading candles across all 7 timeframes...");
+
  const m=MARKETS[current];
+
  try{
-  const settled=await Promise.all(TFS.map(async tf=>{
-   const j=await getJSON(candleUrl(m,tf.k));
-   const candles=normalizeCandles(j);
-   if(candles.length<30)throw new Error(tf.name+" insufficient candles");
-   return {tf:tf.name,a:analyzeTF(candles),candles};
-  }));
+  const settled=await loadAllTimeframes(m);
+
   renderTF(settled);
+
   const main=settled.find(x=>x.tf==="M15").a;
+
   renderSMC(main);
+
   const votes=settled.reduce((v,x)=>{
    if(x.a.bias==="BUY")v.buy++;
    if(x.a.bias==="SELL")v.sell++;
    return v;
   },{buy:0,sell:0});
-  const score=Math.round(Math.max(votes.buy,votes.sell)/TFS.length*100);
+
+  const score=Math.round(
+   Math.max(votes.buy,votes.sell)/TFS.length*100
+  );
+
   let direction="WAIT";
+
   if(votes.buy>=5&&votes.buy>votes.sell)direction="BUY";
   if(votes.sell>=5&&votes.sell>votes.buy)direction="SELL";
+
   const entry=main.price;
   const buffer=Math.max(main.atr*.35,0.00001);
+
   let sl,tp1,tp2,tp3;
+
   if(direction==="BUY"){
    sl=Math.min(main.low,entry-buffer);
-   const r=entry-sl;tp1=entry+r;tp2=entry+r*2;tp3=entry+r*3;
+   const r=entry-sl;
+   tp1=entry+r;
+   tp2=entry+r*2;
+   tp3=entry+r*3;
   }else if(direction==="SELL"){
    sl=Math.max(main.high,entry+buffer);
-   const r=sl-entry;tp1=entry-r;tp2=entry-r*2;tp3=entry-r*3;
+   const r=sl-entry;
+   tp1=entry-r;
+   tp2=entry-r*2;
+   tp3=entry-r*3;
   }else{
-   sl=entry-buffer;tp1=entry+buffer;tp2=entry+buffer*2;tp3=entry+buffer*3;
+   sl=entry-buffer;
+   tp1=entry+buffer;
+   tp2=entry+buffer*2;
+   tp3=entry+buffer*3;
   }
-  const reason=`Bullish timeframes: ${votes.buy}/7. Bearish timeframes: ${votes.sell}/7. M15 structure: ${main.structure}. This is a rule-based candle analysis, not a verified institutional signal.`;
-  renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason);
-  renderScenarios(main,direction,entry,sl,tp1,tp2,tp3);
-  const last=main.last;
-  const date=last.t?new Date(last.t).toLocaleString():"Not supplied";
+
+  const reason=
+   `Bullish timeframes: ${votes.buy}/7. `+
+   `Bearish timeframes: ${votes.sell}/7. `+
+   `M15 structure: ${main.structure}. `+
+   `This is rule-based candle analysis, not a verified institutional signal.`;
+
+  renderTrade(
+   direction,entry,sl,tp1,tp2,tp3,score,reason
+  );
+
+  renderScenarios(
+   main,direction,entry,sl,tp1,tp2,tp3
+  );
+
+  const date=main.last.t
+   ?new Date(main.last.t).toLocaleString()
+   :"Not supplied";
+
   document.getElementById("info").innerHTML=`
-  <div class="muted">SOURCE: iTick via JARVIS GO API</div>
-  <p>Market: <b>${m.code}</b></p>
-  <p>Last M15 candle: <b>${date}</b></p>
-  <p>Timeframes loaded: <b>7 / 7</b></p>
-  <p>SMC / ICT: <b>Simplified candle-based analysis</b></p>
-  <p>BUY votes: <b>${votes.buy}</b> | SELL votes: <b>${votes.sell}</b></p>
-  <p>Confluence score: <b>${score}/100</b></p>
-  <p class="muted">Order flow is not verified. Order block and kill zone are approximate. Confidence is a score, not a statistically validated win probability. Targets are not guaranteed signals.</p>`;
-  lastAnalysis={market:m.code,direction,entry,sl,tp1,tp2,tp3,score};
-  setMessage("Analysis complete • "+new Date().toLocaleTimeString());
+   <div class="muted">SOURCE: iTick via JARVIS GO API</div>
+   <p>Market: <b>${m.code}</b></p>
+   <p>Last M15 candle: <b>${date}</b></p>
+   <p>Timeframes loaded: <b>7 / 7</b></p>
+   <p>M15 candles received: <b>${main.candleCount}</b></p>
+   <p>M30 candles created: <b>${settled.find(x=>x.tf==="M30").candles.length}</b></p>
+   <p>H4 candles created: <b>${settled.find(x=>x.tf==="H4").candles.length}</b></p>
+   <p>SMC / ICT: <b>Simplified candle-based analysis</b></p>
+   <p>BUY votes: <b>${votes.buy}</b> | SELL votes: <b>${votes.sell}</b></p>
+   <p>Confluence score: <b>${score}/100</b></p>
+   <p class="muted">
+    Order flow is not verified. Order block and kill zone are approximate.
+    Confidence is a score, not a statistically validated win probability.
+    Targets are not guaranteed signals.
+   </p>`;
+
+  lastAnalysis={
+   market:m.code,direction,entry,sl,tp1,tp2,tp3,score
+  };
+
+  setMessage(
+   "Analysis complete • 7/7 timeframes • "+
+   new Date().toLocaleTimeString()
+  );
+
  }catch(e){
   setMessage("ANALYSIS ERROR: "+e.message);
-  document.getElementById("info").innerHTML="<b>Analysis error</b><p>"+e.message+"</p>Check API access and candle data.";
- }finally{btn.disabled=false}
+
+  document.getElementById("info").innerHTML=
+   "<b>Analysis error</b><p>"+e.message+
+   "</p>Check API access and candle data.";
+ }finally{
+  btn.disabled=false;
+ }
 }
+
 function calcRisk(){
  const b=Number(document.getElementById("balance").value);
  const r=Number(document.getElementById("risk").value);
- if(b<=0||r<=0){document.getElementById("riskResult").textContent="Enter valid values";return}
- document.getElementById("riskResult").textContent="Risk amount: "+fmt(b*r/100);
+
+ if(b<=0||r<=0){
+  document.getElementById("riskResult").textContent=
+   "Enter valid values";
+  return;
+ }
+
+ document.getElementById("riskResult").textContent=
+  "Risk amount: "+fmt(b*r/100);
 }
+
 refreshQuotes();
 setInterval(refreshQuotes,5000);
 </script>
