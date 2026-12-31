@@ -4,398 +4,355 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JARVIS GO | AI Trading Terminal</title>
+<title>JARVIS GO | Professional Trading Terminal</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#070d18;--panel:#101b2c;--line:#233650;--text:#eaf2ff;--muted:#8ea3c0;--blue:#39a7ff;--green:#19d69b;--red:#ff526b;--gold:#f5c451}
+:root{--bg:#070b13;--panel:#101827;--line:#24344b;--text:#e8f0fc;--muted:#8497b2;--green:#00d69a;--red:#ff536b;--blue:#36a6ff;--gold:#f5c451}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#122541,#070d18 55%);color:var(--text);font-family:Arial,sans-serif}
-header{padding:16px;border-bottom:1px solid var(--line);font-size:22px;font-weight:900;letter-spacing:2px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:17px 20px;background:#0c1422;border-bottom:1px solid var(--line);font-size:22px;font-weight:900;letter-spacing:2px}
 header span{color:var(--blue)}
-main{max-width:1250px;margin:auto;padding:12px}
-h2{font-size:17px;margin:20px 0 10px}
+main{max-width:1450px;margin:auto;padding:14px}
+h2{font-size:16px;margin:22px 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}
 .muted{color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
-.tile{background:#0b1728;border:1px solid var(--line);padding:11px;border-radius:9px;font-size:12px}
-.tile b{display:block;margin-top:7px;font-size:14px;overflow-wrap:anywhere}
-button,select,input{background:#162b46;color:white;border:1px solid #315071;border-radius:8px;padding:10px;font-weight:bold}
-button{cursor:pointer;touch-action:manipulation}
-button.active{background:#0878c9}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+button{background:#17263b;color:#dceaff;border:1px solid #304663;padding:9px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
+button.active{background:#087bc7;border-color:#36a6ff}
 button:disabled{opacity:.5}
-.primary{width:100%;background:#0878c9;padding:14px}
-.controls{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
-.chart{height:390px;background:#081321;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
-canvas{width:100%;height:100%;display:block;touch-action:none}
-.chart-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chart-tools button{font-size:11px;padding:7px 10px}
-.price{font-size:23px;font-weight:bold;margin:8px 0}
-.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}
+.primary{width:100%;background:#087bc7;padding:13px}
+.price{font-size:25px;font-weight:bold;margin:7px 0}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.tile{background:#0b1422;border:1px solid var(--line);padding:12px;border-radius:8px;font-size:12px}
+.tile b{display:block;margin-top:7px;font-size:15px}
+.chartbox{height:470px;position:relative;background:#080f1b;border:1px solid #25364e;border-radius:9px;overflow:hidden}
+.chart{position:absolute;inset:0}
+.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.charttools{display:flex;gap:6px;flex-wrap:wrap}
+.charttools button{font-size:11px;padding:7px 10px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:9px 0}
 table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
 th{color:var(--muted)}
-input{width:100%}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:9px 0}
-#message{color:var(--gold);font-size:13px;margin:10px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
-@media(max-width:600px){.chart{height:330px}header{font-size:19px}}
+#message{font-size:12px;color:var(--gold);margin:10px 0}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
+@media(max-width:650px){main{padding:9px}.chartbox{height:390px}header{font-size:19px}.price{font-size:21px}}
 </style>
 </head>
 <body>
-<header>JARVIS <span>GO</span> <small style="font-size:10px;color:#19d69b">● MARKET SYSTEM</small></header>
+<header>JARVIS <span>GO</span> <small style="font-size:10px;color:#00d69a">● PROFESSIONAL MARKET TERMINAL</small></header>
 <main>
-
 <div class="card">
-<div class="muted">AI TRADING TERMINAL</div>
-<h2>Advanced Market Intelligence</h2>
-<div class="muted">Live market data • SMC • ICT • Price Action</div>
-</div>
-
-<h2>Live Market Prices</h2>
+<div class="muted">LIVE MARKET INTELLIGENCE</div>
 <div class="grid">
-<div class="card">GOLD / XAUUSD<div class="price" id="goldPrice">--</div><div class="muted" id="goldStatus">Waiting</div></div>
-<div class="card">BITCOIN / BTCUSDT<div class="price" id="btcPrice">--</div><div class="muted" id="btcStatus">Waiting</div></div>
-<div class="card">EUR / USD<div class="price" id="eurPrice">--</div><div class="muted" id="eurStatus">Waiting</div></div>
+<div class="tile">GOLD / XAUUSD<b id="goldPrice">--</b><span class="muted" id="goldStatus">Connecting...</span></div>
+<div class="tile">BITCOIN / BTCUSDT<b id="btcPrice">--</b><span class="muted" id="btcStatus">Connecting...</span></div>
+<div class="tile">EUR / USD<b id="eurPrice">--</b><span class="muted" id="eurStatus">Connecting...</span></div>
+</div>
 </div>
 
-<h2>Market Selection</h2>
+<h2>MARKET & TIMEFRAME</h2>
 <div class="card">
-<div class="controls" id="marketButtons">
-<button class="active" data-market="GOLD" onclick="selectAsset('GOLD')">GOLD</button>
-<button data-market="BTC" onclick="selectAsset('BTC')">BTC</button>
-<button data-market="EURUSD" onclick="selectAsset('EURUSD')">EURUSD</button>
+<div class="controls" id="markets">
+<button class="active" data-market="GOLD">GOLD</button>
+<button data-market="BTC">BTC</button>
+<button data-market="EURUSD">EURUSD</button>
 </div>
-<div class="muted">SELECT TIMEFRAME — BOTH CHARTS WILL FOLLOW THIS TIMEFRAME</div>
-<div class="controls" id="tfButtons">
-<button data-tf="M1" onclick="selectTF('M1')">M1</button>
-<button class="active" data-tf="M5" onclick="selectTF('M5')">M5</button>
-<button data-tf="M15" onclick="selectTF('M15')">M15</button>
-<button data-tf="M30" onclick="selectTF('M30')">M30</button>
-<button data-tf="H1" onclick="selectTF('H1')">H1</button>
-<button data-tf="H4" onclick="selectTF('H4')">H4</button>
-<button data-tf="D1" onclick="selectTF('D1')">D1</button>
+<div class="muted">SELECT TIMEFRAME</div>
+<div class="controls" id="timeframes">
+<button data-tf="M1">1m</button><button class="active" data-tf="M5">5m</button>
+<button data-tf="M15">15m</button><button data-tf="M30">30m</button>
+<button data-tf="H1">1H</button><button data-tf="H4">4H</button><button data-tf="D1">1D</button>
 </div>
-<div class="muted" id="tfDescription">Selected: M5</div>
-<button class="primary" id="runBtn" onclick="runAnalysis()">RUN SELECTED TIMEFRAME ANALYSIS</button>
-<div id="message">Ready</div>
+<button class="primary" id="analyse">RUN JARVIS AI ANALYSIS</button>
+<div id="message">Connecting to market data...</div>
 </div>
 
-<h2>1. LIVE MARKET CHART <span class="buy">● LIVE</span></h2>
-<div class="muted" id="liveStatus">Live candles loading...</div>
-<div class="chart"><canvas id="liveChart"></canvas></div>
-<div class="chart-tools">
-<button onclick="zoomChart('live',1.25)">ZOOM +</button>
-<button onclick="zoomChart('live',0.8)">ZOOM −</button>
-<button onclick="resetChart('live')">RESET VIEW</button>
+<h2>01 — LIVE MARKET CHART</h2>
+<div class="charthead">
+<div><b id="liveTitle">GOLD · 5m</b> <span class="green">● LIVE</span><div class="muted" id="liveStatus">Waiting for data</div></div>
+<div class="gold" id="countdown">CANDLE CLOSE --:--</div>
 </div>
-<div class="muted">Live chart updates automatically. Drag to move and pinch/scroll to zoom.</div>
+<div class="chartbox"><div id="liveChart" class="chart"></div></div>
+<div class="charttools">
+<button onclick="zoom('live',1)">ZOOM IN</button><button onclick="zoom('live',-1)">ZOOM OUT</button>
+<button onclick="reset('live')">RESET VIEW</button>
+</div>
+<div class="muted">Crosshair: inspect candle time and OHLC. Drag to pan. Mouse wheel / pinch to zoom. Price scale is on the right.</div>
 
-<h2>2. JARVIS AI ANALYSIS CHART</h2>
-<div class="muted" id="analysisStatus">Waiting for analysis...</div>
-<div class="chart"><canvas id="analysisChart"></canvas></div>
-<div class="chart-tools">
-<button onclick="zoomChart('analysis',1.25)">ZOOM +</button>
-<button onclick="zoomChart('analysis',0.8)">ZOOM −</button>
-<button onclick="resetChart('analysis')">RESET VIEW</button>
+<h2>02 — JARVIS AI · SMC / ICT ANALYSIS CHART</h2>
+<div class="charthead">
+<div><b id="analysisTitle">AI STRUCTURE MAP</b><div class="muted" id="analysisStatus">Run analysis to calculate market structure</div></div>
+<div class="gold" id="analysisPrice">--</div>
+</div>
+<div class="chartbox"><div id="analysisChart" class="chart"></div><canvas id="zonesOverlay" class="overlay"></canvas></div>
+<div class="charttools">
+<button onclick="zoom('analysis',1)">ZOOM IN</button><button onclick="zoom('analysis',-1)">ZOOM OUT</button>
+<button onclick="reset('analysis')">RESET VIEW</button>
 </div>
 <div class="legend">
-<span class="buy">■ Bullish FVG / OB</span>
-<span class="sell">■ Bearish FVG / OB</span>
-<span style="color:#f5c451">● Liquidity Sweep</span>
-<span style="color:#39a7ff">━ BOS</span>
+<span class="green">■ Bullish FVG / OB</span><span class="red">■ Bearish FVG / OB</span>
+<span class="gold">━ Liquidity</span><span style="color:#36a6ff">━ BOS / CHoCH</span>
 </div>
-<div class="muted">Drag chart to move • Pinch/scroll to zoom • Tap chart to inspect price level</div>
 
 <h2>SMC / ICT PRICE ZONES</h2>
-<div class="card">
-<table>
-<thead><tr><th>MARKING</th><th>TYPE</th><th>TOP PRICE</th><th>BOTTOM PRICE</th></tr></thead>
-<tbody id="zoneRows"><tr><td colspan="4">Run analysis to calculate zones.</td></tr></tbody>
-</table>
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>TYPE</th><th>DIRECTION</th><th>TOP</th><th>BOTTOM</th><th>SIZE</th><th>START</th></tr></thead>
+<tbody id="zones"><tr><td colspan="6">Waiting for analysis</td></tr></tbody></table>
 </div>
-
-<h2>Selected Timeframe Trend</h2>
-<div class="card">
-<table><thead><tr><th>TIMEFRAME</th><th>TREND</th><th>EMA BIAS</th><th>STRUCTURE</th></tr></thead>
-<tbody id="tfRows"><tr><td colspan="4">Waiting...</td></tr></tbody></table>
-</div>
-
-<h2>SMC / ICT Market Structure</h2>
-<div class="grid" id="smcGrid">
+<div class="grid" id="structure">
 <div class="tile">Market Structure<b>Waiting</b></div>
+<div class="tile">BOS / CHoCH<b>Waiting</b></div>
 <div class="tile">Liquidity Sweep<b>Waiting</b></div>
-<div class="tile">Fair Value Gap<b>Waiting</b></div>
-<div class="tile">Order Block<b>Waiting</b></div>
 <div class="tile">Premium / Discount<b>Waiting</b></div>
-<div class="tile">ICT Session<b>Waiting</b></div>
 </div>
-
-<h2>Trade Setup</h2>
-<div class="card" id="tradeCard">
-<div class="price">WAITING FOR ANALYSIS</div>
-<div class="muted">Run analysis to generate setup.</div>
-</div>
-
-<h2>Trade Scenarios</h2>
-<div class="grid" id="scenarios">
-<div class="tile">BUY Scenario<b>Waiting</b></div>
-<div class="tile">SELL Scenario<b>Waiting</b></div>
-<div class="tile">WAIT Scenario<b>Waiting</b></div>
-</div>
-
-<h2>Risk Calculator</h2>
-<div class="card">
-<div class="grid">
-<div><label class="muted">Account Balance</label><input id="balance" type="number" value="1000"></div>
-<div><label class="muted">Risk %</label><input id="risk" type="number" value="1" step="0.1"></div>
-</div>
-<div class="controls"><button onclick="calcRisk()">CALCULATE RISK</button></div>
-<div id="riskResult">Risk amount: --</div>
-</div>
-
-<h2>Analysis Information</h2>
-<div class="card" id="info">Source: iTick via JARVIS GO API<br>Analysis status: Waiting</div>
+<div class="card" id="trade">Trade setup: Waiting for analysis</div>
 </main>
-<footer>JARVIS GO • Dual Chart Trading Terminal • No automatic trading</footer>
+<footer>JARVIS GO · Professional Dual Chart · Analysis is informational, not automatic trading advice.</footer>
 
 <script>
 "use strict";
 const API="https://jarvis-go-api.yewaleashish8.workers.dev";
-const MARKETS={
+const M={
 GOLD:{code:"XAUUSD",type:"forex",id:"gold"},
 BTC:{code:"BTCUSDT",type:"crypto",id:"btc"},
 EURUSD:{code:"EURUSD",type:"forex",id:"eur"}
 };
-const TFS={
-M1:{k:1,label:"1 minute"},
-M5:{k:2,label:"5 minutes"},
-M15:{k:3,label:"15 minutes"},
-M30:{k:3,label:"30 minutes",agg:30},
-H1:{k:5,label:"1 hour"},
-H4:{k:3,label:"4 hours",agg:240},
-D1:{k:8,label:"1 day"}
+const TF={
+M1:{k:1,s:60},M5:{k:2,s:300},M15:{k:3,s:900},
+M30:{k:3,s:1800,agg:30},H1:{k:5,s:3600},
+H4:{k:3,s:14400,agg:240},D1:{k:8,s:86400}
 };
-let current="GOLD",selectedTF="M5",busy=false;
-let candles=[],annotations=[],liveCandles=[];
-let views={live:{zoom:1,offset:0},analysis:{zoom:1,offset:0}};
-let liveBusy=false;
-
+let market="GOLD",tf="M5",data=[],zones=[],busy=false;
+const charts={},series={};
 const $=id=>document.getElementById(id);
-const fmt=n=>Number.isFinite(Number(n))?Number(n).toLocaleString("en-US",{maximumFractionDigits:5}):"--";
-function msg(s){$("message").textContent=s}
-function url(kind,m,k,limit=180){
+const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
+function status(s){$("message").textContent=s}
+function endpoint(kind,m,k,limit=300){
 return API+(m.type==="crypto"?"/api/crypto/":"/api/forex/")+kind+"?code="+m.code+(k?"&kType="+k:"")+(kind==="kline"?"&limit="+limit:"");
 }
-async function getJSON(u){
-const r=await fetch(u,{cache:"no-store"});
-if(r.status===429)throw Error("API rate limit. Please wait before retrying.");
-if(!r.ok)throw Error("HTTP "+r.status);
+async function api(url){
+const r=await fetch(url,{cache:"no-store"});
+if(!r.ok)throw Error("API HTTP "+r.status);
 const j=await r.json();
 if(j.success===false)throw Error(j.message||"API error");
 return j;
 }
-function quoteValue(j){
-let d=j?.data?.data??j?.data??j;
-if(Array.isArray(d))d=d[0]||{};
-return Number(d.ld??d.last??d.c??d.close??d.price??d.p);
-}
-function normalize(j){
+function unpack(j){
 let a=j?.data?.data??j?.data??j?.candles??[];
 if(!Array.isArray(a))a=a?.data??a?.candles??[];
-return a.map(x=>({o:Number(x.o??x.open),h:Number(x.h??x.high),l:Number(x.l??x.low),c:Number(x.c??x.close),t:Number(x.t??x.time??x.timestamp),v:Number(x.v??x.volume??0)}))
-.filter(x=>[x.o,x.h,x.l,x.c,x.t].every(Number.isFinite)).sort((a,b)=>a.t-b.t);
+return a.map(x=>({time:Math.floor(Number(x.t??x.time??x.timestamp)/1000),
+open:Number(x.o??x.open),high:Number(x.h??x.high),
+low:Number(x.l??x.low),close:Number(x.c??x.close)}))
+.filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite))
+.sort((a,b)=>a.time-b.time);
 }
-function aggregate(a,minutes){
-const map=new Map(),ms=minutes*60000;
+function aggregate(a,mins){
+const ms=mins*60,map=new Map();
 a.forEach(c=>{
-const t=Math.floor(c.t/ms)*ms;
-if(!map.has(t))map.set(t,{...c,t});
-else{let z=map.get(t);z.h=Math.max(z.h,c.h);z.l=Math.min(z.l,c.l);z.c=c.c;z.v+=c.v}
+const t=Math.floor(c.time/ms)*ms;
+if(!map.has(t))map.set(t,{...c,time:t});
+else{const x=map.get(t);x.high=Math.max(x.high,c.high);x.low=Math.min(x.low,c.low);x.close=c.close}
 });
-return [...map.values()].sort((a,b)=>a.t-b.t);
+return [...map.values()].sort((a,b)=>a.time-b.time);
 }
-function selectAsset(a){
-if(!MARKETS[a])return;
-current=a;
-$("assetSelect")&&($("assetSelect").value=a);
-document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===a));
-refreshQuote();loadLive();
+function makeChart(id){
+const c=LightweightCharts.createChart($(id),{
+width:$(id).clientWidth,height:$(id).clientHeight,
+layout:{background:{color:"#080f1b"},textColor:"#91a5c0",fontSize:11},
+grid:{vertLines:{color:"#142238"},horzLines:{color:"#142238"}},
+rightPriceScale:{borderColor:"#30415b",scaleMargins:{top:.08,bottom:.08}},
+timeScale:{borderColor:"#30415b",timeVisible:true,secondsVisible:false,
+rightOffset:5,barSpacing:9},
+crosshair:{mode:LightweightCharts.CrosshairMode.Normal,
+vertLine:{color:"#8ca2bd",width:1,style:2,labelBackgroundColor:"#263b55"},
+horzLine:{color:"#8ca2bd",width:1,style:2,labelBackgroundColor:"#263b55"}},
+handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+});
+const s=c.addCandlestickSeries({
+upColor:"#00d69a",downColor:"#ff536b",
+borderUpColor:"#00d69a",borderDownColor:"#ff536b",
+wickUpColor:"#00d69a",wickDownColor:"#ff536b",
+priceLineVisible:true,lastValueVisible:true
+});
+charts[id]=c;series[id]=s;
+return c;
 }
-function selectTF(tf){
-if(!TFS[tf])return;
-selectedTF=tf;
+makeChart("liveChart");makeChart("analysisChart");
+function fit(id){charts[id].timeScale().fitContent()}
+function zoom(which,dir){
+const c=charts[which==="live"?"liveChart":"analysisChart"];
+const ts=c.timeScale(),r=ts.getVisibleLogicalRange();
+if(!r)return;
+const mid=(r.from+r.to)/2,span=r.to-r.from;
+const next=dir===1?span*.75:span*1.35;
+ts.setVisibleLogicalRange({from:mid-next/2,to:mid+next/2});
+}
+function reset(which){fit(which==="live"?"liveChart":"analysisChart")}
+function selected(){
+document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===market));
 document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b.dataset.tf===tf));
-$("tfDescription").textContent="Selected: "+tf+" • "+TFS[tf].label;
-views.live={zoom:1,offset:0};views.analysis={zoom:1,offset:0};
-loadLive();
+$("liveTitle").textContent=M[market].code+" · "+tf;
+$("analysisTitle").textContent=M[market].code+" · "+tf+" · SMC / ICT";
 }
-async function refreshQuote(){
-const m=MARKETS[current];
+async function quote(key){
+const m=M[key];
 try{
-const j=await getJSON(url("quote",m));
-const p=quoteValue(j);
-if(!Number.isFinite(p))throw Error("Price unavailable");
+const j=await api(endpoint("quote",m));
+let d=j?.data?.data??j?.data??j;
+if(Array.isArray(d))d=d[0]||{};
+const p=Number(d.ld??d.last??d.c??d.close??d.price??d.p);
+if(!Number.isFinite(p))throw Error("No price");
 $(m.id+"Price").textContent=fmt(p);
-$(m.id+"Status").textContent="LIVE • "+new Date().toLocaleTimeString();
+$(m.id+"Status").textContent="LIVE · "+new Date().toLocaleTimeString();
 }catch(e){$(m.id+"Status").textContent=e.message}
 }
-function ema(a,p){
-if(a.length<p)return null;
-let v=a.slice(0,p).reduce((s,n)=>s+n,0)/p,k=2/(p+1);
-for(let i=p;i<a.length;i++)v=a[i]*k+a[i]*(1-k);
-return v;
+async function quotes(){await Promise.all(Object.keys(M).map(quote))}
+async function fetchCandles(){
+const m=M[market],f=TF[tf];
+const j=await api(endpoint("kline",m,f.k,500));
+let a=unpack(j);
+if(f.agg)a=aggregate(a,f.agg);
+if(a.length<10)throw Error("Not enough candle data");
+return a;
 }
-function buildZones(a){
+function detect(a){
 const out=[];
 for(let i=2;i<a.length;i++){
 const x=a[i-2],z=a[i];
-if(x.h<z.l)out.push({name:"FVG",type:"BULLISH",top:z.l,bottom:x.h,from:i-2,to:i});
-if(x.l>z.h)out.push({name:"FVG",type:"BEARISH",top:x.l,bottom:z.h,from:i-2,to:i});
+if(x.high<z.low)out.push({type:"FVG",dir:"BULLISH",top:z.low,bottom:x.high,from:x.time,to:z.time});
+if(x.low>z.high)out.push({type:"FVG",dir:"BEARISH",top:x.low,bottom:z.high,from:x.time,to:z.time});
 }
-const last=a[a.length-1],start=Math.max(0,a.length-25);
-for(let i=a.length-2;i>=start;i--){
-if(last.c>=last.o&&a[i].c<a[i].o){
-out.push({name:"ORDER BLOCK",type:"BULLISH",top:a[i].o,bottom:a[i].l,from:i,to:a.length-1});break;
+const recent=a.slice(-40);
+for(let i=recent.length-2;i>=1;i--){
+const x=recent[i],last=a[a.length-1];
+if(last.close>x.open&&x.close<x.open){
+out.push({type:"ORDER BLOCK",dir:"BULLISH",top:x.open,bottom:x.low,from:x.time,to:a[a.length-1].time});break;
 }
-if(last.c<a[i].o&&a[i].c>a[i].o){
-out.push({name:"ORDER BLOCK",type:"BEARISH",top:a[i].h,bottom:a[i].o,from:i,to:a.length-1});break;
+if(last.close<x.open&&x.close>x.open){
+out.push({type:"ORDER BLOCK",dir:"BEARISH",top:x.high,bottom:x.open,from:x.time,to:a[a.length-1].time});break;
 }
 }
-return out;
+return out.slice(-35);
 }
-function analyze(a){
-const last=a[a.length-1],cl=a.map(x=>x.c),e9=ema(cl,9),e21=ema(cl,21);
-const prior=a.slice(-21,-1),hi=Math.max(...prior.map(x=>x.h)),lo=Math.min(...prior.map(x=>x.l));
-let trend="SIDEWAYS",bias="NEUTRAL";
-if(e9&&e21&&last.c>e9&&e9>e21){trend="BULLISH";bias="BUY"}
-if(e9&&e21&&last.c<e9&&e9<e21){trend="BEARISH";bias="SELL"}
-const structure=last.c>hi?"BOS BULLISH":last.c<lo?"BOS BEARISH":"RANGE";
-const sweep=last.h>hi&&last.c<hi?"BUY-SIDE LIQUIDITY SWEPT":last.l<lo&&last.c>lo?"SELL-SIDE LIQUIDITY SWEPT":"NO CLEAR SWEEP";
-const zones=buildZones(a);
-const fvg=zones.find(z=>z.name==="FVG");
-const ob=zones.find(z=>z.name==="ORDER BLOCK");
-const recent=a.slice(-30),high=Math.max(...recent.map(x=>x.h)),low=Math.min(...recent.map(x=>x.l));
-const atr=a.slice(-14).reduce((s,x)=>s+x.h-x.l,0)/14;
-return{last,trend,bias,structure,sweep,zones,fvg,ob,high,low,atr,e9,e21,zone:last.c>(high+low)/2?"PREMIUM":"DISCOUNT"};
-}
-function draw(which){
-const canvas=$(which==="live"?"liveChart":"analysisChart");
-const a=which==="live"?liveCandles:candles;
-if(!canvas)return;
-const rect=canvas.getBoundingClientRect(),w=Math.max(300,rect.width),h=Math.max(250,rect.height),dpr=devicePixelRatio||1;
-canvas.width=w*dpr;canvas.height=h*dpr;
-const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-ctx.fillStyle="#081321";ctx.fillRect(0,0,w,h);
-if(a.length<2){ctx.fillStyle="#8ea3c0";ctx.textAlign="center";ctx.fillText("Waiting for candle data...",w/2,h/2);return}
-const view=views[which],count=Math.max(12,Math.min(a.length,Math.floor(90/view.zoom)));
-const end=Math.max(1,a.length-view.offset),start=Math.max(0,end-count),data=a.slice(start,end);
-let min=Math.min(...data.map(x=>x.l)),max=Math.max(...data.map(x=>x.h));
-if(which==="analysis"){
-annotations.forEach(z=>{if(z.to>=start&&z.from<end){min=Math.min(min,z.bottom);max=Math.max(max,z.top)}});
-}
-const pad={l:8,r:75,t:20,b:22},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b,span=max-min||1;
-const y=v=>pad.t+(max-v)/span*ph,x=i=>pad.l+(i+.5)*pw/data.length;
-ctx.strokeStyle="#1b2b40";ctx.fillStyle="#9aacc4";ctx.font="10px Arial";
-for(let i=0;i<=5;i++){let yy=pad.t+i*ph/5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(fmt(max-span*i/5),w-pad.r+4,yy+3)}
-if(which==="analysis"){
-annotations.forEach(z=>{
-if(z.to<start||z.from>=end)return;
-let xx=x(Math.max(0,z.from-start)),xx2=x(Math.min(data.length-1,z.to-start));
-let yy=y(z.top),hh=Math.max(3,y(z.bottom)-yy);
-ctx.fillStyle=z.type==="BULLISH"?"rgba(25,214,155,.20)":"rgba(255,82,107,.20)";
-ctx.strokeStyle=z.type==="BULLISH"?"#19d69b":"#ff526b";
-ctx.fillRect(xx,yy,Math.max(20,xx2-xx+8),hh);ctx.strokeRect(xx,yy,Math.max(20,xx2-xx+8),hh);
-ctx.fillStyle=z.type==="BULLISH"?"#19d69b":"#ff526b";
-ctx.font="bold 10px Arial";ctx.fillText(z.type+" "+z.name+" "+fmt(z.bottom)+"–"+fmt(z.top),xx+2,Math.max(12,yy-3));
+function drawOverlay(){
+const el=$("zonesOverlay"),box=el.parentElement,rect=box.getBoundingClientRect();
+const dpr=window.devicePixelRatio||1;
+el.width=rect.width*dpr;el.height=rect.height*dpr;
+el.style.width=rect.width+"px";el.style.height=rect.height+"px";
+const ctx=el.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+const s=series.analysisChart,c=charts.analysisChart;
+if(!s||!data.length)return;
+const right=rect.width-78;
+zones.forEach(z=>{
+const x1=c.timeScale().timeToCoordinate(z.from);
+const x2=c.timeScale().timeToCoordinate(z.to);
+const y1=s.priceToCoordinate(z.top),y2=s.priceToCoordinate(z.bottom);
+if(y1===null||y2===null)return;
+const x=Math.max(0,x1??0),end=Math.min(right,Math.max(x+28,x2??right));
+const y=Math.min(y1,y2),h=Math.max(3,Math.abs(y2-y1));
+const bull=z.dir==="BULLISH";
+ctx.fillStyle=bull?"rgba(0,214,154,.17)":"rgba(255,83,107,.17)";
+ctx.strokeStyle=bull?"#00d69a":"#ff536b";ctx.lineWidth=1;
+ctx.fillRect(x,y,end-x,h);ctx.strokeRect(x,y,end-x,h);
+ctx.fillStyle=bull?"#00e0a1":"#ff6579";ctx.font="bold 10px Arial";
+ctx.fillText(z.type+" "+z.dir+"  "+fmt(z.bottom)+" - "+fmt(z.top),x+4,Math.max(12,y-5));
 });
 }
-const cw=Math.max(3,Math.min(10,pw/data.length*.6));
-data.forEach((z,i)=>{
-const xx=x(i),yo=y(z.o),yc=y(z.c),bull=z.c>=z.o,color=bull?"#19d69b":"#ff526b";
-ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(xx,y(z.h));ctx.lineTo(xx,y(z.l));ctx.stroke();
-ctx.fillRect(xx-cw/2,Math.min(yo,yc),cw,Math.max(1,Math.abs(yc-yo)));
-});
-const last=data[data.length-1];
-ctx.strokeStyle="#f5c451";ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(pad.l,y(last.c));ctx.lineTo(w-pad.r,y(last.c));ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle="#f5c451";ctx.fillText("PRICE "+fmt(last.c),pad.l+4,Math.max(12,y(last.c)-5));
-ctx.fillStyle="#8ea3c0";ctx.fillText(current+" • "+selectedTF,pad.l,h-7);
+function setLines(a){
+const s=series.analysisChart;
+s.setMarkers([]);
+const markers=[];
+const n=a.length,last=a[n-1],prev=a.slice(-21,-1);
+const hi=Math.max(...prev.map(x=>x.high)),lo=Math.min(...prev.map(x=>x.low));
+const bos=last.close>hi?"BULLISH BOS":last.close<lo?"BEARISH BOS":"NO BOS";
+if(last.close>hi||last.close<lo){
+const p=last.close>hi?hi:lo;
+s.createPriceLine({price:p,color:"#36a6ff",lineWidth:2,lineStyle:2,
+axisLabelVisible:true,title:bos});
+markers.push({time:last.time,position:last.close>hi?"aboveBar":"belowBar",
+color:"#36a6ff",shape:"arrowUp",text:bos});
 }
-function zoomChart(which,factor){views[which].zoom=Math.max(.5,Math.min(8,views[which].zoom*factor));draw(which)}
-function resetChart(which){views[which]={zoom:1,offset:0};draw(which)}
-function setupGestures(id,which){
-const el=$(id);let down=false,lastX=0,startY=0;
-el.addEventListener("pointerdown",e=>{down=true;lastX=e.clientX;startY=e.clientY;el.setPointerCapture(e.pointerId)});
-el.addEventListener("pointermove",e=>{
-if(!down)return;
-const dx=e.clientX-lastX;lastX=e.clientX;
-const total=which==="live"?liveCandles.length:candles.length;
-views[which].offset=Math.max(0,Math.min(total-10,views[which].offset+Math.round(dx/8)));
-draw(which);
-});
-el.addEventListener("pointerup",()=>down=false);
-el.addEventListener("pointercancel",()=>down=false);
-el.addEventListener("wheel",e=>{e.preventDefault();zoomChart(which,e.deltaY<0?1.12:.89)},{passive:false});
-el.addEventListener("click",e=>{
-const a=which==="live"?liveCandles:candles;if(!a.length)return;
-const rect=el.getBoundingClientRect(),index=Math.floor((e.clientX-rect.left)/rect.width*a.length);
-const c=a[Math.max(0,Math.min(a.length-1,index))];
-if(c)$("message").textContent="Candle • O "+fmt(c.o)+" H "+fmt(c.h)+" L "+fmt(c.l)+" C "+fmt(c.c);
-});
+const sweep=last.high>hi&&last.close<hi?"BUY-SIDE SWEEP":
+last.low<lo&&last.close>lo?"SELL-SIDE SWEEP":"NO CLEAR SWEEP";
+if(sweep!=="NO CLEAR SWEEP"){
+const p=sweep.startsWith("BUY")?last.high:last.low;
+s.createPriceLine({price:p,color:"#f5c451",lineWidth:2,lineStyle:1,
+axisLabelVisible:true,title:sweep});
+markers.push({time:last.time,position:"aboveBar",color:"#f5c451",shape:"circle",text:sweep});
+}
+s.setMarkers(markers);
+return{bos,sweep,hi,lo};
+}
+function renderZones(){
+$("zones").innerHTML=zones.length?zones.map(z=>
+`<tr><td>${z.type}</td><td class="${z.dir==="BULLISH"?"green":"red"}">${z.dir}</td>
+<td>${fmt(z.top)}</td><td>${fmt(z.bottom)}</td><td>${fmt(z.top-z.bottom)}</td>
+<td>${new Date(z.from*1000).toLocaleString()}</td></tr>`).join("") :
+'<tr><td colspan="6">No clear FVG / OB detected in this candle sample.</td></tr>';
+}
+function analysis(a){
+zones=detect(a);
+series.analysisChart.setData(a);
+const st=setLines(a);
+const last=a[a.length-1],lo=Math.min(...a.slice(-30).map(x=>x.low)),hi=Math.max(...a.slice(-30).map(x=>x.high));
+const e9=a.slice(-9).reduce((s,x)=>s+x.close,0)/9;
+const e21=a.slice(-21).reduce((s,x)=>s+x.close,0)/21;
+const trend=e9>e21?"BULLISH":e9<e21?"BEARISH":"SIDEWAYS";
+const fvg=zones.find(z=>z.type==="FVG"),ob=zones.find(z=>z.type==="ORDER BLOCK");
+$("structure").innerHTML=`
+<div class="tile">Market Structure<b>${trend}</b></div>
+<div class="tile">BOS / CHoCH<b>${st.bos}</b></div>
+<div class="tile">Liquidity Sweep<b>${st.sweep}</b></div>
+<div class="tile">Premium / Discount<b>${last.close>(hi+lo)/2?"PREMIUM":"DISCOUNT"}</b></div>
+<div class="tile">Latest FVG<b>${fvg?fmt(fvg.bottom)+" - "+fmt(fvg.top):"Not detected"}</b></div>
+<div class="tile">Latest OB<b>${ob?fmt(ob.bottom)+" - "+fmt(ob.top):"Not detected"}</b></div>`;
+$("analysisPrice").textContent="LAST "+fmt(last.close);
+$("analysisStatus").textContent=a.length+" candles analysed · "+new Date(last.time*1000).toLocaleString();
+$("trade").innerHTML=`<b>Market bias: ${trend}</b><p class="muted">Last close: ${fmt(last.close)} · EMA 9: ${fmt(e9)} · EMA 21: ${fmt(e21)}</p><p class="muted">SMC / ICT zones are algorithmic approximations, not institutionally validated signals.</p>`;
+renderZones();fit("analysisChart");drawOverlay();
 }
 async function loadLive(){
-if(liveBusy)return;liveBusy=true;
 try{
-const m=MARKETS[current],tf=TFS[selectedTF];
-const j=await getJSON(url("kline",m,tf.k,tf.agg?600:150));
-let a=normalize(j);if(tf.agg)a=aggregate(a,tf.agg);
-if(a.length){liveCandles=a;draw("live");$("liveStatus").textContent="LIVE • "+m.code+" • "+selectedTF+" • "+new Date().toLocaleTimeString()}
-}catch(e){$("liveStatus").textContent="Live chart: "+e.message}
-finally{liveBusy=false}
+const a=await fetchCandles();
+series.liveChart.setData(a);
+$("liveStatus").textContent=M[market].code+" · "+tf+" · Updated "+new Date().toLocaleTimeString();
+fit("liveChart");
+}catch(e){$("liveStatus").textContent="Chart data: "+e.message}
 }
-function tile(n,v){return `<div class="tile">${n}<b>${v}</b></div>`}
-function renderZones(a){
-const rows=a.zones.map(z=>`<tr><td>${z.name}</td><td class="${z.type==="BULLISH"?"buy":"sell"}">${z.type}</td><td>${fmt(z.top)}</td><td>${fmt(z.bottom)}</td></tr>`);
-$("zoneRows").innerHTML=rows.length?rows.join(""):'<tr><td colspan="4">No clear FVG / OB detected in current candle sample.</td></tr>';
-}
-function renderSMC(a){
-$("smcGrid").innerHTML=tile("Market Structure",a.structure)+tile("Liquidity Sweep",a.sweep)+tile("Fair Value Gap",a.fvg?a.fvg.type+" • "+fmt(a.fvg.bottom)+" to "+fmt(a.fvg.top):"No clear FVG")+tile("Order Block",a.ob?a.ob.type+" • "+fmt(a.ob.bottom)+" to "+fmt(a.ob.top):"No clear OB")+tile("Premium / Discount",a.zone)+tile("ICT Session","Approximate session window");
-}
-function renderTrade(a){
-const d=a.bias==="NEUTRAL"?"WAIT":a.bias,buffer=Math.max(a.atr*.35,.00001);
-let sl,tp1,tp2,tp3;
-if(d==="BUY"){sl=a.last.c-buffer;let r=a.last.c-sl;tp1=a.last.c+r;tp2=a.last.c+2*r;tp3=a.last.c+3*r}
-else if(d==="SELL"){sl=a.last.c+buffer;let r=sl-a.last.c;tp1=a.last.c-r;tp2=a.last.c-2*r;tp3=a.last.c-3*r}
-else{sl=a.last.c-buffer;tp1=a.last.c+buffer;tp2=a.last.c+2*buffer;tp3=a.last.c+3*buffer}
-$("tradeCard").innerHTML=`<div class="price ${d==="BUY"?"buy":d==="SELL"?"sell":"wait"}">${d}</div><div class="grid">${tile("Entry",fmt(a.last.c))}${tile("Stop Loss",fmt(sl))}${tile("Target 1",fmt(tp1))}${tile("Target 2",fmt(tp2))}${tile("Target 3",fmt(tp3))}</div><p class="muted">Simplified candle-based analysis. Levels are indicative, not guaranteed.</p>`;
-$("scenarios").innerHTML=tile("BUY Scenario",a.trend==="BULLISH"?"Trend aligned":"Not confirmed")+tile("SELL Scenario",a.trend==="BEARISH"?"Trend aligned":"Not confirmed")+tile("WAIT Scenario",d==="WAIT"?"ACTIVE":"Monitor candle close");
-}
-async function runAnalysis(){
-if(busy)return;busy=true;$("runBtn").disabled=true;msg("Loading "+selectedTF+" candles...");
+async function run(){
+if(busy)return;busy=true;$("analyse").disabled=true;status("Loading selected market and timeframe...");
 try{
-const m=MARKETS[current],tf=TFS[selectedTF];
-const j=await getJSON(url("kline",m,tf.k,tf.agg?600:180));
-let a=normalize(j);if(tf.agg)a=aggregate(a,tf.agg);
-if(a.length<30)throw Error("Insufficient candles: "+a.length);
-candles=a;const result=analyze(a);annotations=result.zones;
-views.analysis={zoom:1,offset:0};draw("analysis");
-$("analysisStatus").textContent="Analysis chart • "+m.code+" • "+selectedTF+" • "+a.length+" candles";
-$("tfRows").innerHTML=`<tr><td>${selectedTF}</td><td>${result.trend}</td><td>${result.bias}</td><td>${result.structure}</td></tr>`;
-renderZones(result);renderSMC(result);renderTrade(result);
-$("info").innerHTML=`Market: <b>${m.code}</b><br>Timeframe: <b>${selectedTF}</b><br>Last candle: <b>${new Date(result.last.t).toLocaleString()}</b><br>Candles processed: <b>${a.length}</b><br>EMA 9: <b>${fmt(result.e9)}</b> • EMA 21: <b>${fmt(result.e21)}</b><br><br><span class="muted">SMC / ICT zones are simplified candle-based approximations. They are not guaranteed signals or validated win probabilities.</span>`;
-msg("Analysis complete • "+selectedTF+" • "+new Date().toLocaleTimeString());
-}catch(e){msg("ANALYSIS ERROR: "+e.message);$("info").textContent=e.message}
-finally{$("runBtn").disabled=false;busy=false}
+const a=await fetchCandles();data=a;
+analysis(a);series.liveChart.setData(a);fit("liveChart");
+status("Analysis complete · "+M[market].code+" · "+tf);
+}catch(e){status("ERROR: "+e.message)}
+finally{busy=false;$("analyse").disabled=false}
 }
-function calcRisk(){
-const b=Number($("balance").value),r=Number($("risk").value);
-if(b<=0||r<=0){$("riskResult").textContent="Enter valid values";return}
-$("riskResult").textContent="Risk amount: "+fmt(b*r/100);
+function countdown(){
+const f=TF[tf],now=Math.floor(Date.now()/1000),remaining=f.s-(now%f.s);
+const mm=String(Math.floor(remaining/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");
+$("countdown").textContent="CANDLE CLOSE "+mm+":"+ss;
 }
-setupGestures("liveChart","live");
-setupGestures("analysisChart","analysis");
-window.addEventListener("resize",()=>{draw("live");draw("analysis")});
-refreshQuote();loadLive();
-setInterval(refreshQuote,5000);
-setInterval(loadLive,15000);
+document.querySelectorAll("[data-market]").forEach(b=>b.onclick=()=>{
+market=b.dataset.market;selected();loadLive();run();quotes();
+});
+document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{
+tf=b.dataset.tf;selected();loadLive();run();countdown();
+});
+$("analyse").onclick=run;
+charts.analysisChart.timeScale().subscribeVisibleTimeRangeChange(drawOverlay);
+window.addEventListener("resize",()=>{
+Object.keys(charts).forEach(k=>charts[k].applyOptions({width:$(k).clientWidth,height:$(k).clientHeight}));
+drawOverlay();
+});
+selected();quotes();loadLive();run();countdown();
+setInterval(quotes,10000);
+setInterval(loadLive,5000);
+setInterval(countdown,1000);
 </script>
 </body>
 </html>
