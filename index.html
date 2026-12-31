@@ -63,6 +63,19 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
  </div>
 
  <div class="card">
+  <h2>iTick LIVE GOLD DATA</h2>
+  <div class="muted">XAUUSD · Gold / USD</div>
+  <div class="liveprice blue" id="goldPrice">Connecting...</div>
+  <div id="goldChange" class="muted">Waiting for market data...</div>
+  <div class="grid" style="margin-top:12px">
+   <div><div class="muted">HIGH</div><div class="value" id="goldHigh">—</div></div>
+   <div><div class="muted">LOW</div><div class="value" id="goldLow">—</div></div>
+  </div>
+  <p class="muted" id="goldUpdated">Connecting to JARVIS GO API...</p>
+  <button class="action" onclick="getGoldQuote()">REFRESH GOLD PRICE</button>
+ </div>
+
+ <div class="card">
   <h2>iTick LIVE CRYPTO DATA</h2>
   <div class="muted">BTCUSDT · Bitcoin / USDT</div>
   <div class="liveprice blue" id="btcPrice">Connecting...</div>
@@ -105,7 +118,7 @@ footer{text-align:center;padding:25px;color:#71869c;font-size:11px}
  </div>
  <div class="card">
   <h2>JARVIS INTELLIGENCE</h2>
-  <p class="muted">TradingView chart and iTick BTCUSDT quote connection. AI analysis engine is not connected yet.</p>
+  <p class="muted">TradingView chart and iTick BTCUSDT and XAUUSD quote connections. AI analysis engine is not connected yet.</p>
   <button class="action" onclick="showPage('analysis',document.querySelectorAll('nav button')[1])">OPEN AI ANALYSIS</button>
  </div>
 </main>
@@ -155,6 +168,7 @@ let currentSymbol='OANDA:XAUUSD';
 let currentTime='15';
 
 const API_URL='https://jarvis-go-api.yewaleashish8.workers.dev/api/crypto/quote';
+const GOLD_API_URL='https://jarvis-go-api.yewaleashish8.workers.dev/api/forex/quote';
 
 function showPage(page,button){
  document.querySelectorAll('main').forEach(x=>x.hidden=true);
@@ -244,6 +258,41 @@ async function getCryptoQuote(){
  }
 }
 
+async function getGoldQuote(){
+ const price=document.getElementById('goldPrice');
+ const change=document.getElementById('goldChange');
+ const updated=document.getElementById('goldUpdated');
+ try{
+  updated.textContent='Updating live data...';
+  const response=await fetch(GOLD_API_URL,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();
+  if(!result.success||!result.data||!result.data.data)throw new Error('Invalid API response');
+
+  const d=result.data.data;
+  const last=Number(d.ld);
+  const high=Number(d.h);
+  const low=Number(d.l);
+  const percent=Number(d.chp);
+  const difference=Number(d.ch);
+
+  if(!Number.isFinite(last))throw new Error('Price unavailable');
+
+  price.textContent='$'+last.toFixed(2);
+  document.getElementById('goldHigh').textContent=Number.isFinite(high)?'$'+high.toFixed(2):'—';
+  document.getElementById('goldLow').textContent=Number.isFinite(low)?'$'+low.toFixed(2):'—';
+
+  const positive=percent>=0;
+  change.className=positive?'green':'red';
+  change.textContent=(positive?'+':'')+difference.toFixed(2)+' ('+(positive?'+':'')+percent.toFixed(2)+'%)';
+  updated.textContent='● LIVE · Updated: '+new Date().toLocaleTimeString();
+ }catch(error){
+  updated.textContent='Connection error: '+error.message;
+  price.textContent='Data unavailable';
+  change.textContent='Please check GOLD API connection';
+ }
+}
+
 function calculateRisk(){
  const balance=Number(document.getElementById('balance').value);
  const pct=Number(document.getElementById('riskpct').value);
@@ -265,6 +314,8 @@ document.head.appendChild(script);
 
 getCryptoQuote();
 setInterval(getCryptoQuote,5000);
+getGoldQuote();
+setInterval(getGoldQuote,5000);
 </script>
 </body>
 </html>
