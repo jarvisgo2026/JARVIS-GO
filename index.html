@@ -1,1 +1,146 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS GO - AI Trading Terminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070c15;color:#eaf4ff;font-family:Arial,sans-serif}
+header{padding:18px 16px;background:#0b1422;border-bottom:1px solid #18344c}
+.brand{font-size:30px;font-weight:900;letter-spacing:1px}
+.brand span{color:#18caff}
+.tag{font-size:10px;letter-spacing:4px;color:#64cfff;margin-top:5px}
+.status{color:#39dda1;font-size:12px;margin-top:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#0b1422}
+nav button{background:#142238;color:#cdeaff;border:1px solid #23445f;padding:11px 15px;border-radius:9px;white-space:nowrap}
+main{padding:14px;max-width:1100px;margin:auto}
+h2{font-size:17px;color:#8edfff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#101b2b;border:1px solid #203a54;border-radius:13px;padding:15px;margin-bottom:12px}
+.value{font-size:23px;font-weight:bold;margin-top:8px}
+.muted{color:#8da5bd;font-size:12px}
+.green{color:#39dda1}.red{color:#ff727b}.blue{color:#35caff}
+.chart{width:100%;height:180px;background:#0a1422;border-radius:9px}
+.signal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.signal div{padding:15px;border-radius:10px;background:#142b28}
+.signal .sell{background:#321d25}
+button{cursor:pointer}
+.action{width:100%;padding:13px;background:#087db5;color:white;border:0;border-radius:9px;font-weight:bold;margin-top:10px}
+footer{text-align:center;padding:25px;color:#728ba3;font-size:11px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}main{padding:25px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">JARVIS <span>GO</span></div>
+  <div class="tag">TRADING INTELLIGENCE</div>
+  <div class="status">● SYSTEM ONLINE | DEMO MODE</div>
+</header>
+
+<nav>
+  <button onclick="show('home')">Dashboard</button>
+  <button onclick="show('analysis')">AI Analysis</button>
+  <button onclick="show('risk')">Risk Calculator</button>
+  <button onclick="show('news')">Market News</button>
+  <button onclick="show('history')">History</button>
+</nav>
+
+<main id="home">
+  <h2>MARKET OVERVIEW</h2>
+  <div class="grid">
+    <div class="card"><div class="muted">SELECTED MARKET</div><div class="value">XAUUSD</div><div class="blue">GOLD</div></div>
+    <div class="card"><div class="muted">TIMEFRAME</div><div class="value">15 MIN</div><div class="blue">M15</div></div>
+    <div class="card"><div class="muted">AI STATUS</div><div class="value green">READY</div><div class="muted">Demo interface</div></div>
+    <div class="card"><div class="muted">TRADE STATUS</div><div class="value">WAIT</div><div class="muted">Awaiting analysis</div></div>
+  </div>
+
+  <div class="card">
+    <h2>MARKET CHART</h2>
+    <canvas id="chart" class="chart"></canvas>
+    <div class="muted">Illustrative chart only · Live data not connected</div>
+  </div>
+
+  <h2>AI TRADE SCENARIOS</h2>
+  <div class="signal">
+    <div><b class="green">BUY SCENARIO</b><p class="muted">Entry: Awaiting data</p><p class="muted">SL: Awaiting data</p><p class="muted">TP: Awaiting data</p></div>
+    <div class="sell"><b class="red">SELL SCENARIO</b><p class="muted">Entry: Awaiting data</p><p class="muted">SL: Awaiting data</p><p class="muted">TP: Awaiting data</p></div>
+  </div>
+  <div class="card">
+    <h2>JARVIS AI INSIGHT</h2>
+    <p class="muted" id="insight">JARVIS is ready. Connect market data and AI services to enable real analysis.</p>
+    <button class="action" onclick="show('analysis')">OPEN AI ANALYSIS</button>
+  </div>
+</main>
+
+<main id="analysis" hidden>
+  <h2>AI MARKET ANALYSIS</h2>
+  <div class="card">
+    <p>Analysis modules</p>
+    <p class="blue">SMC · ICT · PRICE ACTION · LIQUIDITY · FVG · ORDER BLOCKS</p>
+    <p class="muted">Real AI analysis requires a connected AI service and market data feed.</p>
+  </div>
+</main>
+
+<main id="risk" hidden>
+  <h2>RISK CALCULATOR</h2>
+  <div class="card">
+    <label>Account Balance (USD)</label>
+    <input id="balance" type="number" value="1000" style="width:100%;padding:12px;margin:10px 0">
+    <label>Risk Percentage</label>
+    <input id="riskpct" type="number" value="1" style="width:100%;padding:12px;margin:10px 0">
+    <button class="action" onclick="calculate()">CALCULATE RISK</button>
+    <h3 id="result" class="blue">Risk: $10</h3>
+    <p class="muted">Illustrative risk amount, not a lot-size calculation.</p>
+  </div>
+</main>
+
+<main id="news" hidden>
+  <h2>MARKET NEWS</h2>
+  <div class="card">News feed not connected yet.</div>
+</main>
+
+<main id="history" hidden>
+  <h2>TRADING HISTORY</h2>
+  <div class="card">No trades recorded yet.</div>
+</main>
+
+<footer>JARVIS GO · TRADING INTELLIGENCE · VERSION 1.0</footer>
+
+<script>
+function show(page){
+ document.querySelectorAll('main').forEach(x=>x.hidden=true);
+ document.getElementById(page).hidden=false;
+ window.scrollTo(0,0);
+}
+function calculate(){
+ let b=Number(document.getElementById('balance').value);
+ let p=Number(document.getElementById('riskpct').value);
+ document.getElementById('result').textContent=
+ 'Risk: $'+(b*p/100).toFixed(2);
+}
+const c=document.getElementById('chart');
+function draw(){
+ const d=window.devicePixelRatio||1;
+ c.width=c.clientWidth*d;c.height=c.clientHeight*d;
+ const x=c.getContext('2d');x.scale(d,d);
+ const w=c.clientWidth,h=c.clientHeight;
+ x.strokeStyle='#1b3046';x.lineWidth=1;
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*h/5);x.lineTo(w,i*h/5);x.stroke()}
+ const vals=[.75,.65,.7,.48,.56,.38,.44,.27,.35,.19,.29,.13,.21,.1];
+ const step=w/(vals.length-1);
+ for(let i=0;i<vals.length;i++){
+  let xx=i*step,yy=vals[i]*h;
+  let up=i===0||vals[i]<vals[i-1];
+  x.strokeStyle=up?'#25dc91':'#ff596a';
+  x.fillStyle=x.strokeStyle;
+  x.beginPath();x.moveTo(xx,yy-15);x.lineTo(xx,yy+15);x.stroke();
+  x.fillRect(xx-4,yy-8,8,16);
+ }
+}
+draw();window.addEventListener('resize',draw);
+</script>
+</body>
+</html>
+
