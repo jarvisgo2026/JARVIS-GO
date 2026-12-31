@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card">
 <div class="muted">AI TRADING TERMINAL</div>
 <h2 style="margin:7px 0">Advanced Market Intelligence</h2>
-<div class="muted">Live market data • Multi-timeframe • SMC / ICT • Trade scenarios</div>
+<div class="muted">Live market data • Selected timeframe analysis • SMC / ICT</div>
 </div>
 
 <h2>Live Market Prices</h2>
@@ -79,27 +79,28 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <option value="EURUSD">EUR / USD</option>
 </select>
 </div>
-<div class="muted">ANALYSIS TIMEFRAMES</div>
-<div class="controls">
-<button class="active" disabled>M1</button>
-<button class="active" disabled>M5</button>
-<button class="active" disabled>M15</button>
-<button class="active" disabled>M30</button>
-<button class="active" disabled>H1</button>
-<button class="active" disabled>H4</button>
-<button class="active" disabled>D1</button>
+
+<div class="muted">SELECT ANALYSIS TIMEFRAME</div>
+<div class="controls" id="tfButtons">
+<button class="active" data-tf="M1" onclick="selectTF('M1')">M1</button>
+<button data-tf="M5" onclick="selectTF('M5')">M5</button>
+<button data-tf="M15" onclick="selectTF('M15')">M15</button>
+<button data-tf="M30" onclick="selectTF('M30')">M30</button>
+<button data-tf="H1" onclick="selectTF('H1')">H1</button>
+<button data-tf="H4" onclick="selectTF('H4')">H4</button>
+<button data-tf="D1" onclick="selectTF('D1')">D1</button>
 </div>
-<div class="muted">All seven timeframes are checked together. M30 and H4 are built from M15 candles.</div>
+<div class="muted" id="tfDescription">Selected: M1 • 1 minute candle analysis</div>
 <div style="height:15px"></div>
-<button class="primary" id="runBtn" onclick="runAnalysis()">RUN MULTI-TIMEFRAME ANALYSIS</button>
+<button class="primary" id="runBtn" onclick="runAnalysis()">RUN SELECTED TIMEFRAME ANALYSIS</button>
 <div id="message"></div>
 </div>
 
-<h2>Multi-Timeframe Trend</h2>
+<h2>Selected Timeframe Trend</h2>
 <div class="card">
 <table>
 <thead><tr><th>TIMEFRAME</th><th>TREND</th><th>EMA BIAS</th><th>STATUS</th></tr></thead>
-<tbody id="tfRows"><tr><td colspan="4">Run analysis to load timeframe data.</td></tr></tbody>
+<tbody id="tfRows"><tr><td colspan="4">Select a timeframe and run analysis.</td></tr></tbody>
 </table>
 </div>
 
@@ -117,7 +118,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card" id="tradeCard">
 <div class="muted">ANALYSIS RESULT</div>
 <div class="price">WAITING FOR ANALYSIS</div>
-<div class="muted">Run multi-timeframe analysis to generate trade scenarios.</div>
+<div class="muted">Run selected timeframe analysis to generate trade scenarios.</div>
 </div>
 
 <h2>Trade Scenarios</h2>
@@ -144,7 +145,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 </main>
 
-<footer>JARVIS GO • Analysis + Trade Signals • No automatic trading</footer>
+<footer>JARVIS GO • Selected Timeframe Analysis • No automatic trading</footer>
 
 <script>
 const API="https://jarvis-go-api.yewaleashish8.workers.dev";
@@ -155,18 +156,18 @@ BTC:{code:"BTCUSDT",type:"crypto",tv:"BINANCE:BTCUSDT",priceId:"btc"},
 EURUSD:{code:"EURUSD",type:"forex",tv:"OANDA:EURUSD",priceId:"eur"}
 };
 
-const TFS=[
-{name:"M1",minutes:1},
-{name:"M5",minutes:5},
-{name:"M15",minutes:15},
-{name:"M30",minutes:30},
-{name:"H1",minutes:60},
-{name:"H4",minutes:240},
-{name:"D1",minutes:1440}
-];
+const TIMEFRAMES={
+M1:{label:"1 minute",k:1,chart:1},
+M5:{label:"5 minutes",k:2,chart:5},
+M15:{label:"15 minutes",k:3,chart:15},
+M30:{label:"30 minutes",k:3,chart:30,aggregate:30},
+H1:{label:"1 hour",k:5,chart:60},
+H4:{label:"4 hours",k:3,chart:240,aggregate:240},
+D1:{label:"1 day",k:8,chart:"D"}
+};
 
 let current="GOLD";
-let lastAnalysis=null;
+let selectedTF="M1";
 let isAnalyzing=false;
 let quoteBusy=false;
 
@@ -183,7 +184,7 @@ function quoteUrl(m){
 return API+(m.type==="crypto"?"/api/crypto/quote":"/api/forex/quote")+"?code="+m.code;
 }
 
-function candleUrl(m,k,limit=120){
+function candleUrl(m,k,limit=150){
 return API+(m.type==="crypto"?"/api/crypto/kline":"/api/forex/kline")+"?code="+m.code+"&kType="+k+"&limit="+limit;
 }
 
@@ -202,19 +203,15 @@ if(Array.isArray(d))d=d[0]||{};
 return Number(d.ld??d.last??d.c??d.close??d.price??d.p);
 }
 
-/* Only selected market gets quote requests */
 async function refreshSelectedQuote(){
 if(isAnalyzing||quoteBusy)return;
 quoteBusy=true;
-
 const m=MARKETS[current];
 const id=m.priceId;
-
 try{
 const j=await getJSON(quoteUrl(m));
 const p=quoteValue(j);
 if(!Number.isFinite(p))throw new Error("Price field unavailable");
-
 document.getElementById(id+"Price").textContent=fmt(p);
 document.getElementById(id+"Status").textContent="LIVE • Updated "+new Date().toLocaleTimeString();
 }catch(e){
@@ -224,28 +221,40 @@ quoteBusy=false;
 }
 }
 
+function updateChart(){
+const m=MARKETS[current];
+const tf=TIMEFRAMES[selectedTF];
+document.getElementById("chartFrame").src=
+"https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(m.tv)+
+"&interval="+tf.chart+
+"&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=101b2c&theme=dark&style=1&timezone=Asia%2FKolkata";
+}
+
 function selectAsset(a){
 if(!MARKETS[a])return;
-
 current=a;
 document.getElementById("assetSelect").value=a;
-
 document.querySelectorAll("#marketButtons button").forEach(b=>{
 b.classList.toggle("active",b.dataset.market===a);
 });
-
-const m=MARKETS[a];
-document.getElementById("chartFrame").src=
-"https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(m.tv)+
-"&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=101b2c&theme=dark&style=1&timezone=Asia%2FKolkata";
-
+updateChart();
 refreshSelectedQuote();
+}
+
+function selectTF(tf){
+if(!TIMEFRAMES[tf])return;
+selectedTF=tf;
+document.querySelectorAll("#tfButtons button").forEach(b=>{
+b.classList.toggle("active",b.dataset.tf===tf);
+});
+document.getElementById("tfDescription").textContent=
+"Selected: "+tf+" • "+TIMEFRAMES[tf].label+" candle analysis";
+updateChart();
 }
 
 function normalizeCandles(j){
 let a=j?.data?.data??j?.data??j?.candles??[];
 if(!Array.isArray(a))a=a?.data??a?.candles??[];
-
 return a.map(x=>({
 o:Number(x.o??x.open),
 h:Number(x.h??x.high),
@@ -260,7 +269,6 @@ v:Number(x.v??x.volume??0)
 function aggregateCandles(candles,periodMinutes){
 const interval=periodMinutes*60000;
 const buckets=new Map();
-
 for(const c of candles){
 const bt=Math.floor(c.t/interval)*interval;
 if(!buckets.has(bt)){
@@ -284,25 +292,21 @@ for(let i=period;i<values.length;i++)e=values[i]*k+e*(1-k);
 return e;
 }
 
-function analyzeTF(c){
+function analyzeCandles(c){
 if(c.length<30)throw new Error("Insufficient candle history: "+c.length);
-
 const closes=c.map(x=>x.c);
 const last=c[c.length-1];
 const prev=c[c.length-2];
 const e9=ema(closes,9);
 const e21=ema(closes,21);
-
 let trend="SIDEWAYS",bias="NEUTRAL";
 if(e9!==null&&e21!==null){
 if(last.c>e9&&e9>e21){trend="BULLISH";bias="BUY";}
 else if(last.c<e9&&e9<e21){trend="BEARISH";bias="SELL";}
 }
-
 const prior=c.slice(-21,-1);
 const high=Math.max(...prior.map(x=>x.h));
 const low=Math.min(...prior.map(x=>x.l));
-
 let structure="RANGE";
 if(last.c>high)structure="BOS BULLISH";
 else if(last.c<low)structure="BOS BEARISH";
@@ -311,7 +315,6 @@ else if(prev.c<prev.o&&last.c>prev.h)structure="POSSIBLE CHoCH";
 
 const sweepHigh=last.h>high&&last.c<high;
 const sweepLow=last.l<low&&last.c>low;
-
 const sweep=sweepHigh?"BUY-SIDE LIQUIDITY SWEPT":
 sweepLow?"SELL-SIDE LIQUIDITY SWEPT":"NO CLEAR SWEEP";
 
@@ -323,30 +326,24 @@ else if(a.l>z.h)fvg="BEARISH FVG";
 const swingHigh=Math.max(...c.slice(-30).map(x=>x.h));
 const swingLow=Math.min(...c.slice(-30).map(x=>x.l));
 const mid=(swingHigh+swingLow)/2;
-
 const zone=last.c>mid?"PREMIUM":last.c<mid?"DISCOUNT":"EQUILIBRIUM";
 const atr=c.slice(-14).reduce((s,x)=>s+(x.h-x.l),0)/14;
 
-return{trend,bias,structure,sweep,fvg,zone,atr,price:last.c,high:swingHigh,low:swingLow,ema9:e9,ema21:e21,last,candleCount:c.length};
+return{trend,bias,structure,sweep,fvg,zone,atr,price:last.c,
+high:swingHigh,low:swingLow,ema9:e9,ema21:e21,last,candleCount:c.length};
 }
 
 function getSession(){
 const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
 const h=Number(parts.find(x=>x.type==="hour").value);
-if(h>=7&&h<10)return"LONDON OPEN WINDOW (APPROX)";
-if(h>=12&&h<16)return"NEW YORK WINDOW (APPROX)";
-if(h>=0&&h<7)return"ASIA WINDOW (APPROX)";
-return"OUTSIDE MAIN WINDOWS";
-}
-
-function renderTF(results){
-document.getElementById("tfRows").innerHTML=results.map(r=>
-`<tr><td>${r.tf}</td><td class="${r.a.trend==="BULLISH"?"buy":r.a.trend==="BEARISH"?"sell":"wait"}">${r.a.trend}</td><td>${r.a.bias}</td><td>${r.a.structure}</td></tr>`
-).join("");
+if(h>=7&&h<10)return "LONDON OPEN WINDOW (APPROX)";
+if(h>=12&&h<16)return "NEW YORK WINDOW (APPROX)";
+if(h>=0&&h<7)return "ASIA WINDOW (APPROX)";
+return "OUTSIDE MAIN WINDOWS";
 }
 
 function tile(name,value){
-return`<div class="tile">${name}<b>${value}</b></div>`;
+return `<div class="tile">${name}<b>${value}</b></div>`;
 }
 
 function renderSMC(a){
@@ -362,7 +359,7 @@ tile("ICT Session",getSession());
 function renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason){
 const cls=direction==="BUY"?"buy":direction==="SELL"?"sell":"wait";
 document.getElementById("tradeCard").innerHTML=`
-<div class="muted">MULTI-TIMEFRAME TRADE SETUP</div>
+<div class="muted">SELECTED TIMEFRAME TRADE SETUP</div>
 <div class="price ${cls}">${direction}</div>
 <div class="grid">
 <div class="tile">Entry<b>${fmt(entry)}</b></div>
@@ -379,95 +376,65 @@ function renderScenarios(a,direction){
 const risk=Math.max(a.atr*.25,Math.abs(a.price-a.low)*.25);
 const buyEntry=a.price,buySL=a.price-risk,buyTP=a.price+risk*2;
 const sellEntry=a.price,sellSL=a.price+risk,sellTP=a.price-risk*2;
-
 document.getElementById("scenarios").innerHTML=
 `<div class="tile buy">BUY Scenario<b>${a.trend==="BULLISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(buyEntry)}<br>SL: ${fmt(buySL)}<br>TP: ${fmt(buyTP)}</div>`+
 `<div class="tile sell">SELL Scenario<b>${a.trend==="BEARISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(sellEntry)}<br>SL: ${fmt(sellSL)}<br>TP: ${fmt(sellTP)}</div>`+
 `<div class="tile wait">WAIT Scenario<b>${direction==="WAIT"?"ACTIVE":"MONITOR"}</b>Wait for candle close and confirmation.</div>`;
 }
 
-async function fetchTimeframeCandles(m,k,limit=120){
-const j=await getJSON(candleUrl(m,k,limit));
-return normalizeCandles(j);
-}
-
-const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-
-async function loadAllTimeframes(m){
-setMessage("Loading M1 candles...");
-const m1=await fetchTimeframeCandles(m,1,120);
-await pause(1800);
-
-setMessage("Loading M5 candles...");
-const m5=await fetchTimeframeCandles(m,2,120);
-await pause(1800);
-
-setMessage("Loading M15 history...");
-const m15=await fetchTimeframeCandles(m,3,600);
-await pause(1800);
-
-setMessage("Loading H1 candles...");
-const h1=await fetchTimeframeCandles(m,5,120);
-await pause(1800);
-
-setMessage("Loading D1 candles...");
-const d1=await fetchTimeframeCandles(m,8,120);
-
-if(m15.length<30)throw new Error("M15 history returned only "+m15.length+" candles.");
-
-const m30=aggregateCandles(m15,30);
-const h4=aggregateCandles(m15,240);
-
-const all={M1:m1,M5:m5,M15:m15,M30:m30,H1:h1,H4:h4,D1:d1};
-const results=[];
-
-for(const tf of TFS){
-const candles=all[tf.name];
-if(!candles||candles.length<30){
-throw new Error(tf.name+" has only "+(candles?candles.length:0)+" candles. At least 30 are required.");
-}
-results.push({tf:tf.name,a:analyzeTF(candles),candles});
-}
-return results;
-}
-
 async function runAnalysis(){
 const btn=document.getElementById("runBtn");
 if(isAnalyzing)return;
-
 isAnalyzing=true;
 btn.disabled=true;
-setMessage("Starting multi-timeframe analysis...");
-const m=MARKETS[current];
+setMessage("Loading "+selectedTF+" candles...");
+const market=MARKETS[current];
+const tf=TIMEFRAMES[selectedTF];
 
 try{
-const settled=await loadAllTimeframes(m);
-renderTF(settled);
+/*
+One candle API request per analysis.
+M30 and H4 are aggregated from M15 candles.
+*/
+const limit=tf.aggregate?600:150;
+const j=await getJSON(candleUrl(market,tf.k,limit));
+let candles=normalizeCandles(j);
 
-const main=settled.find(x=>x.tf==="M15").a;
-renderSMC(main);
+if(tf.aggregate){
+candles=aggregateCandles(candles,tf.aggregate);
+}
 
-const votes=settled.reduce((v,x)=>{
-if(x.a.bias==="BUY")v.buy++;
-if(x.a.bias==="SELL")v.sell++;
-return v;
-},{buy:0,sell:0});
+if(candles.length<30){
+throw new Error(selectedTF+" returned only "+candles.length+" candles. At least 30 are required.");
+}
 
-const score=Math.round(Math.max(votes.buy,votes.sell)/TFS.length*100);
-let direction="WAIT";
-if(votes.buy>=5&&votes.buy>votes.sell)direction="BUY";
-if(votes.sell>=5&&votes.sell>votes.buy)direction="SELL";
+setMessage("Analyzing "+selectedTF+" candles...");
+const a=analyzeCandles(candles);
 
-const entry=main.price;
-const buffer=Math.max(main.atr*.35,0.00001);
+document.getElementById("tfRows").innerHTML=`
+<tr>
+<td>${selectedTF}</td>
+<td class="${a.trend==="BULLISH"?"buy":a.trend==="BEARISH"?"sell":"wait"}">${a.trend}</td>
+<td>${a.bias}</td>
+<td>${a.structure}</td>
+</tr>`;
+
+renderSMC(a);
+
+let direction=a.bias;
+const score=direction==="NEUTRAL"?35:70;
+if(direction==="NEUTRAL")direction="WAIT";
+
+const entry=a.price;
+const buffer=Math.max(a.atr*.35,0.00001);
 let sl,tp1,tp2,tp3;
 
 if(direction==="BUY"){
-sl=Math.min(main.low,entry-buffer);
+sl=Math.min(a.low,entry-buffer);
 const r=entry-sl;
 tp1=entry+r;tp2=entry+r*2;tp3=entry+r*3;
 }else if(direction==="SELL"){
-sl=Math.max(main.high,entry+buffer);
+sl=Math.max(a.high,entry+buffer);
 const r=sl-entry;
 tp1=entry-r;tp2=entry-r*2;tp3=entry-r*3;
 }else{
@@ -475,28 +442,25 @@ sl=entry-buffer;
 tp1=entry+buffer;tp2=entry+buffer*2;tp3=entry+buffer*3;
 }
 
-const reason=`Bullish timeframes: ${votes.buy}/7. Bearish timeframes: ${votes.sell}/7. M15 structure: ${main.structure}. This is rule-based candle analysis, not a verified institutional signal.`;
+const reason=`Market: ${market.code}. Timeframe: ${selectedTF}. Trend: ${a.trend}. Structure: ${a.structure}. Rule-based candle analysis only; not a verified institutional signal.`;
 
 renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason);
-renderScenarios(main,direction);
+renderScenarios(a,direction);
 
-const date=main.last.t?new Date(main.last.t).toLocaleString():"Not supplied";
+const date=a.last.t?new Date(a.last.t).toLocaleString():"Not supplied";
 
 document.getElementById("info").innerHTML=`
 <div class="muted">SOURCE: iTick via JARVIS GO API</div>
-<p>Market: <b>${m.code}</b></p>
-<p>Last M15 candle: <b>${date}</b></p>
-<p>Timeframes loaded: <b>7 / 7</b></p>
-<p>M15 candles received: <b>${main.candleCount}</b></p>
-<p>M30 candles created: <b>${settled.find(x=>x.tf==="M30").candles.length}</b></p>
-<p>H4 candles created: <b>${settled.find(x=>x.tf==="H4").candles.length}</b></p>
+<p>Market: <b>${market.code}</b></p>
+<p>Selected timeframe: <b>${selectedTF} (${tf.label})</b></p>
+<p>Last candle: <b>${date}</b></p>
+<p>Candles received/processed: <b>${a.candleCount}</b></p>
+<p>EMA 9: <b>${fmt(a.ema9)}</b> | EMA 21: <b>${fmt(a.ema21)}</b></p>
 <p>SMC / ICT: <b>Simplified candle-based analysis</b></p>
-<p>BUY votes: <b>${votes.buy}</b> | SELL votes: <b>${votes.sell}</b></p>
-<p>Confluence score: <b>${score}/100</b></p>
-<p class="muted">Order flow is not verified. Order block and kill zone are approximate. Confidence is a score, not a statistically validated win probability. Targets are not guaranteed signals.</p>`;
+<p>Analysis requests: <b>1 candle API request</b></p>
+<p class="muted">Order flow is not verified. Order block and session labels are approximate. The confluence score is not a statistically validated win probability. Targets are not guaranteed.</p>`;
 
-lastAnalysis={market:m.code,direction,entry,sl,tp1,tp2,tp3,score};
-setMessage("Analysis complete • 7/7 timeframes • "+new Date().toLocaleTimeString());
+setMessage("Analysis complete • "+selectedTF+" • "+new Date().toLocaleTimeString());
 
 }catch(e){
 setMessage("ANALYSIS ERROR: "+e.message);
@@ -518,6 +482,7 @@ return;
 document.getElementById("riskResult").textContent="Risk amount: "+fmt(b*r/100);
 }
 
+updateChart();
 refreshSelectedQuote();
 setInterval(refreshSelectedQuote,5000);
 </script>
