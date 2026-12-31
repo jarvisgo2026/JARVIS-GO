@@ -3,405 +3,366 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JARVIS GO | AI Trading Terminal</title>
 <style>
+:root{--bg:#070d18;--panel:#101b2c;--panel2:#142239;--line:#233650;--text:#eaf2ff;--muted:#8ea3c0;--blue:#39a7ff;--green:#19d69b;--red:#ff526b;--gold:#f5c451}
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:#e8f1ff;font-family:Arial,sans-serif}
-header{padding:18px;background:#0c1b30;border-bottom:1px solid #1b4260}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#49d9ff}
-.sub{font-size:11px;color:#91a9c2;margin-top:5px}
-main{max-width:1100px;margin:auto;padding:15px}
-h2{font-size:17px;color:#55dfff;margin:22px 0 12px}
+body{margin:0;background:radial-gradient(circle at top,#122541,#070d18 55%);color:var(--text);font-family:Arial,sans-serif}
+header{padding:17px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}.logo span{color:var(--blue)}
+.status{font-size:11px;color:var(--green)}
+main{max-width:1200px;margin:auto;padding:14px}
+h2{font-size:17px;margin:20px 0 12px}
+h3{font-size:14px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.card{background:#102139;border:1px solid #1c3b59;border-radius:12px;padding:14px;margin-bottom:12px}
-.price{font-size:23px;font-weight:bold;margin:10px 0}
-.muted,.small{font-size:12px;color:#91a9c2;line-height:1.6}
-.green{color:#42e6a1}.red{color:#ff6378}.cyan{color:#55dfff}
-button,select,input{background:#0a1729;color:#e8f1ff;border:1px solid #31516f;border-radius:8px;padding:11px;font-size:13px}
-button{cursor:pointer;font-weight:bold}
-button.primary{background:#087da2;border:0;color:white;width:100%;padding:14px;margin-top:10px}
-button:active{opacity:.7}
-select,input{width:100%;margin-top:6px}
-label{font-size:12px;color:#a9bfd5}
-.chart{width:100%;height:420px;border:0;border-radius:10px;background:#0c1b30}
-.signal{border:1px solid #31516f;border-radius:12px;padding:16px;background:#102139;margin-bottom:12px}
-.signal strong{font-size:23px;display:block;margin:8px 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.tile{background:#0a1729;border:1px solid #23415e;border-radius:9px;padding:12px;min-width:0}
-.tile b{display:block;font-size:11px;color:#55dfff;margin-bottom:8px}
-.tile span{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-hr{border:0;border-top:1px solid #25415c;margin:15px 0}
-.history-item{border-bottom:1px solid #25415c;padding:10px 0;font-size:12px;line-height:1.6}
-footer{text-align:center;color:#718aa4;padding:25px;font-size:11px}
-@media(max-width:480px){.chart{height:350px}.row{grid-template-columns:1fr}}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px}
+.price{font-size:23px;font-weight:800;margin:8px 0}
+button,select{background:#162b46;color:var(--text);border:1px solid #315071;border-radius:8px;padding:10px 13px;font-weight:700}
+button{cursor:pointer}
+button.active{background:#0878c9;border-color:#39a7ff}
+button.primary{background:linear-gradient(90deg,#0878c9,#1656a8);border:0;padding:14px;width:100%;font-size:14px}
+button:disabled{opacity:.5}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chart{height:390px;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1422}
+.chart iframe{width:100%;height:100%;border:0}
+.metric{font-size:12px;color:var(--muted)}
+.value{font-size:16px;font-weight:800;margin-top:6px}
+.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}
+.tile{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0c1728}
+.tile b{display:block;margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted)}
+input{width:100%;padding:10px;background:#091525;color:white;border:1px solid var(--line);border-radius:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+#message{font-size:13px;margin:12px 0;color:var(--gold)}
+@media(max-width:600px){.chart{height:310px}.logo{font-size:18px}main{padding:10px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">J.A.R.V.I.S GO</div>
- <div class="sub">ADVANCED MARKET INTELLIGENCE TERMINAL</div>
+ <div class="logo">JARVIS <span>GO</span></div>
+ <div class="status">● MARKET CONNECTION</div>
 </header>
 
 <main>
-<h2>LIVE MARKET DATA</h2>
-<div class="grid">
  <div class="card">
-  <div class="cyan">GOLD · XAUUSD</div>
-  <div class="price" id="goldPrice">Loading...</div>
-  <div id="goldChange" class="muted">--</div>
-  <div class="small">High: <span id="goldHigh">--</span></div>
-  <div class="small">Low: <span id="goldLow">--</span></div>
-  <div class="small" id="goldUpdated">Waiting...</div>
-  <div class="small red" id="goldError"></div>
+  <div class="muted">AI TRADING TERMINAL</div>
+  <h2 style="margin:7px 0">Advanced Market Intelligence</h2>
+  <div class="muted">Live market data • Multi-timeframe • SMC / ICT • Trade scenarios</div>
  </div>
- <div class="card">
-  <div class="cyan">BITCOIN · BTCUSDT</div>
-  <div class="price" id="btcPrice">Loading...</div>
-  <div id="btcChange" class="muted">--</div>
-  <div class="small">High: <span id="btcHigh">--</span></div>
-  <div class="small">Low: <span id="btcLow">--</span></div>
-  <div class="small" id="btcUpdated">Waiting...</div>
-  <div class="small red" id="btcError"></div>
- </div>
-</div>
 
-<h2>LIVE TRADING CHART</h2>
-<div class="card">
+ <h2>Live Market Prices</h2>
  <div class="grid">
-  <button onclick="changeChart('OANDA:XAUUSD',this)" class="active">GOLD</button>
-  <button onclick="changeChart('BINANCE:BTCUSDT',this)">BTC</button>
-  <button onclick="changeChart('FX:EURUSD',this)">EURUSD</button>
+  <div class="card"><div class="muted">GOLD / XAUUSD</div><div class="price" id="goldPrice">--</div><div class="muted" id="goldStatus">Connecting...</div></div>
+  <div class="card"><div class="muted">BITCOIN / BTCUSDT</div><div class="price" id="btcPrice">--</div><div class="muted" id="btcStatus">Connecting...</div></div>
+  <div class="card"><div class="muted">EUR / USD</div><div class="price" id="eurPrice">--</div><div class="muted" id="eurStatus">Connecting...</div></div>
  </div>
- <div style="margin-top:12px">
-  <iframe id="chartFrame" class="chart"
-   src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en&hide_top_toolbar=false&allow_symbol_change=true"
-   allowfullscreen></iframe>
+
+ <h2>Market Chart</h2>
+ <div class="controls">
+  <button class="active" onclick="selectAsset('GOLD',this)">GOLD</button>
+  <button onclick="selectAsset('BTC',this)">BTC</button>
+  <button onclick="selectAsset('EURUSD',this)">EURUSD</button>
  </div>
-</div>
+ <div class="chart"><iframe id="chartFrame" title="TradingView Chart" src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=101b2c&theme=dark&style=1&timezone=Asia%2FKolkata"></iframe></div>
 
-<h2>JARVIS ADVANCED MARKET ANALYSIS</h2>
-<div class="card">
- <label>SELECT MARKET</label>
- <select id="aiMarket">
-  <option value="GOLD">GOLD · XAUUSD</option>
-  <option value="BTC">BITCOIN · BTCUSDT</option>
- </select>
- <label>ANALYSIS TIMEFRAME</label>
- <select disabled><option>15 Minutes · Live candle data</option></select>
- <button class="primary" onclick="runAnalysis()">RUN ADVANCED MARKET ANALYSIS</button>
- <div class="small">Analysis uses 15-minute candle history from iTick.</div>
-</div>
-
-<div id="analysisResult" class="signal">
- <div class="cyan">JARVIS MARKET BIAS</div>
- <strong>WAITING FOR ANALYSIS</strong>
- <div class="muted">Select a market and run analysis.</div>
-</div>
-<div id="candleAnalysis" class="card">
- <div class="panel-title cyan">ADVANCED ANALYSIS MODULES</div>
- <div class="muted">Run analysis to load SMC, ICT and Price Action results.</div>
-</div>
-
-<h2>MANUAL TRADE SETUP</h2>
-<div class="card">
- <div class="row">
-  <div><label>ENTRY PRICE</label><input id="entryPrice" type="number" step="any" placeholder="Entry"></div>
-  <div><label>STOP LOSS</label><input id="stopPrice" type="number" step="any" placeholder="Stop loss"></div>
-  <div><label>TARGET 1</label><input id="target1" type="number" step="any" placeholder="TP1"></div>
-  <div><label>TARGET 2</label><input id="target2" type="number" step="any" placeholder="TP2"></div>
-  <div><label>TARGET 3</label><input id="target3" type="number" step="any" placeholder="TP3"></div>
+ <h2>AI Analysis Control</h2>
+ <div class="card">
+  <div class="muted">SELECT MARKET</div>
+  <div class="controls">
+   <select id="assetSelect" onchange="selectAsset(this.value)">
+    <option value="GOLD">GOLD / XAUUSD</option>
+    <option value="BTC">BTC / BTCUSDT</option>
+    <option value="EURUSD">EUR / USD</option>
+   </select>
+  </div>
+  <div class="muted">ANALYSIS TIMEFRAMES</div>
+  <div class="controls">
+   <button class="active" disabled>M1</button>
+   <button class="active" disabled>M5</button>
+   <button class="active" disabled>M15</button>
+   <button class="active" disabled>M30</button>
+   <button class="active" disabled>H1</button>
+   <button class="active" disabled>H4</button>
+   <button class="active" disabled>D1</button>
+  </div>
+  <div class="muted">All timeframes are checked together for trend confluence.</div>
+  <div style="height:15px"></div>
+  <button class="primary" id="runBtn" onclick="runAnalysis()">RUN MULTI-TIMEFRAME ANALYSIS</button>
+  <div id="message"></div>
  </div>
- <button class="primary" onclick="showSetup()">CALCULATE TRADE RISK / REWARD</button>
- <div id="setupResult" class="small" style="margin-top:12px"></div>
-</div>
 
-<h2>RISK MANAGEMENT CALCULATOR</h2>
-<div class="card">
- <div class="row">
-  <div><label>ACCOUNT BALANCE</label><input id="balance" type="number" placeholder="1000"></div>
-  <div><label>RISK PERCENT</label><input id="riskPercent" type="number" value="1" min="0.1" max="100" step="0.1"></div>
-  <div><label>ENTRY PRICE</label><input id="riskEntry" type="number" step="any"></div>
-  <div><label>STOP LOSS PRICE</label><input id="riskStop" type="number" step="any"></div>
+ <h2>Multi-Timeframe Trend</h2>
+ <div class="card">
+  <table>
+   <thead><tr><th>TIMEFRAME</th><th>TREND</th><th>EMA BIAS</th><th>STATUS</th></tr></thead>
+   <tbody id="tfRows"><tr><td colspan="4">Run analysis to load timeframe data.</td></tr></tbody>
+  </table>
  </div>
- <button class="primary" onclick="calculateRisk()">CALCULATE POSITION RISK</button>
- <div id="riskResult" class="small" style="margin-top:12px"></div>
-</div>
 
-<h2>ANALYSIS HISTORY</h2>
-<div class="card" id="historyList">No analysis performed yet.</div>
+ <h2>SMC / ICT Market Structure</h2>
+ <div class="grid" id="smcGrid">
+  <div class="tile">Market Structure<b>Waiting...</b></div>
+  <div class="tile">Liquidity Sweep<b>Waiting...</b></div>
+  <div class="tile">Fair Value Gap<b>Waiting...</b></div>
+  <div class="tile">Order Block<b>Waiting...</b></div>
+  <div class="tile">Premium / Discount<b>Waiting...</b></div>
+  <div class="tile">ICT Session<b>Waiting...</b></div>
+ </div>
+
+ <h2>Trade Setup</h2>
+ <div class="card" id="tradeCard">
+  <div class="muted">ANALYSIS RESULT</div>
+  <div class="price">WAITING FOR ANALYSIS</div>
+  <div class="muted">Run multi-timeframe analysis to generate trade scenarios.</div>
+ </div>
+
+ <h2>Trade Scenarios</h2>
+ <div class="grid" id="scenarios">
+  <div class="tile">BUY Scenario<b>Waiting...</b></div>
+  <div class="tile">SELL Scenario<b>Waiting...</b></div>
+  <div class="tile">WAIT Scenario<b>Waiting...</b></div>
+ </div>
+
+ <h2>Risk Calculator</h2>
+ <div class="card">
+  <div class="grid">
+   <div><label class="muted">Account Balance</label><input id="balance" type="number" value="1000"></div>
+   <div><label class="muted">Risk %</label><input id="risk" type="number" value="1" step="0.1"></div>
+  </div>
+  <div class="controls"><button onclick="calcRisk()">CALCULATE RISK</button></div>
+  <div class="value" id="riskResult">Risk amount: --</div>
+ </div>
+
+ <h2>Analysis Information</h2>
+ <div class="card" id="info">
+  <div class="muted">Source: iTick market data via JARVIS GO API</div>
+  <div class="muted" style="margin-top:8px">Analysis status: Waiting</div>
+ </div>
 </main>
-<footer>JARVIS GO · MARKET ANALYSIS TERMINAL · DATA PROVIDED BY ITICK</footer>
+<footer>JARVIS GO • Analysis + Trade Signals • No automatic trading</footer>
 
 <script>
-const API_BASE="https://jarvis-go-api.yewaleashish8.workers.dev";
-let latestQuotes={GOLD:null,BTC:null};
-let analysisBusy=false;
+const API="https://jarvis-go-api.yewaleashish8.workers.dev";
+const MARKETS={
+ GOLD:{code:"XAUUSD",type:"forex",tv:"OANDA:XAUUSD"},
+ BTC:{code:"BTCUSDT",type:"crypto",tv:"BINANCE:BTCUSDT"},
+ EURUSD:{code:"EURUSD",type:"forex",tv:"OANDA:EURUSD"}
+};
+const TFS=[
+ {name:"M1",k:1},{name:"M5",k:2},{name:"M15",k:3},
+ {name:"M30",k:4},{name:"H1",k:5},{name:"H4",k:7},{name:"D1",k:8}
+];
+let current="GOLD";
+let lastAnalysis=null;
 
-function fmt(v){
- const n=Number(v);
- return Number.isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"--";
+function fmt(n){
+ if(!Number.isFinite(Number(n)))return "--";
+ return Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
 }
-function el(id){return document.getElementById(id)}
-function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-async function getQuote(kind){
- const gold=kind==="GOLD",prefix=gold?"gold":"btc";
- try{
-  const r=await fetch(API_BASE+(gold?"/api/forex/quote":"/api/crypto/quote"));
-  if(!r.ok)throw Error("HTTP "+r.status);
-  const p=await r.json();
-  if(!p.success||!p.data?.data)throw Error("Invalid quote response");
-  const q=p.data.data;
-  latestQuotes[kind]=q;
-  el(prefix+"Price").textContent="$"+fmt(q.ld);
-  const ch=Number(q.chp||0);
-  el(prefix+"Change").textContent=(ch>=0?"▲ +":"▼ ")+ch.toFixed(2)+"%";
-  el(prefix+"Change").className=ch>=0?"green":"red";
-  el(prefix+"High").textContent=fmt(q.h);
-  el(prefix+"Low").textContent=fmt(q.l);
-  el(prefix+"Updated").textContent="Updated: "+new Date().toLocaleTimeString();
-  el(prefix+"Error").textContent="";
- }catch(e){el(prefix+"Error").textContent="Connection issue: "+e.message}
+function setMessage(s){document.getElementById("message").textContent=s}
+function quoteUrl(m){
+ return API+(m.type==="crypto"?"/api/crypto/quote":"/api/forex/quote")+"?code="+m.code;
 }
-
-function changeChart(symbol,button){
- document.querySelectorAll("#chartFrame").forEach(x=>x.src=
- "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(symbol)+
- "&interval=15&theme=dark&style=1&locale=en&hide_top_toolbar=false&allow_symbol_change=true");
- document.querySelectorAll(".grid button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
+function candleUrl(m,k){
+ return API+(m.type==="crypto"?"/api/crypto/kline":"/api/forex/kline")+"?code="+m.code+"&kType="+k+"&limit=120";
 }
-
-function ema(data,period){
- const k=2/(period+1);
- let value=data[0];
- for(let i=1;i<data.length;i++)value=data[i]*k+value*(1-k);
- return value;
+async function getJSON(url){
+ const r=await fetch(url,{cache:"no-store"});
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ const j=await r.json();
+ if(j.success===false)throw new Error(j.message||"API request failed");
+ return j;
 }
-function atr(data,period=14){
- const tr=[];
- for(let i=1;i<data.length;i++){
-  const c=data[i],p=data[i-1];
-  tr.push(Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close)));
+function quoteValue(j){
+ let d=j?.data?.data??j?.data??j;
+ if(Array.isArray(d))d=d[0]||{};
+ return Number(d.ld??d.last??d.c??d.close??d.price??d.p);
+}
+async function refreshQuotes(){
+ for(const [key,id] of [["GOLD","gold"],["BTC","btc"],["EURUSD","eur"]]){
+  try{
+   const j=await getJSON(quoteUrl(MARKETS[key]));
+   const p=quoteValue(j);
+   if(!Number.isFinite(p))throw new Error("Price field unavailable");
+   document.getElementById(id+"Price").textContent=fmt(p);
+   document.getElementById(id+"Status").textContent="LIVE • Updated "+new Date().toLocaleTimeString();
+  }catch(e){
+   document.getElementById(id+"Status").textContent="Data error: "+e.message;
+  }
  }
- return tr.slice(-period).reduce((a,b)=>a+b,0)/Math.min(period,tr.length);
 }
-function candlePattern(c,p){
- const body=Math.abs(c.close-c.open);
- const range=c.high-c.low||0.000001;
- const upper=c.high-Math.max(c.open,c.close);
- const lower=Math.min(c.open,c.close)-c.low;
- if(c.close>c.open&&p.close<p.open&&c.close>=p.open&&c.open<=p.close)return "Bullish Engulfing";
- if(c.close<p.close&&c.close<p.open&&p.close>p.open&&c.open>=p.close)return "Bearish Engulfing";
- if(lower>body*2&&upper<body)return "Bullish Pin Bar";
- if(upper>body*2&&lower<body)return "Bearish Pin Bar";
- if(c.high<p.high&&c.low>p.low)return "Inside Bar";
- if(body/range<0.1)return "Doji";
- return c.close>c.open?"Bullish Candle":c.close<p.open?"Bearish Candle":"Neutral Candle";
+function selectAsset(a,btn){
+ if(!MARKETS[a])return;
+ current=a;
+ document.getElementById("assetSelect").value=a;
+ document.querySelectorAll(".controls button").forEach(b=>{
+  if(["GOLD","BTC","EURUSD"].includes(b.textContent.trim()))b.classList.remove("active");
+ });
+ if(btn)btn.classList.add("active");
+ const m=MARKETS[a];
+ document.getElementById("chartFrame").src=
+ "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(m.tv)+
+ "&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=101b2c&theme=dark&style=1&timezone=Asia%2FKolkata";
 }
-function makeTile(title,value){
- return "<div class='tile'><b>"+esc(title)+"</b><span>"+esc(value)+"</span></div>";
+function normalizeCandles(j){
+ let a=j?.data?.data??j?.data??j?.candles??[];
+ if(!Array.isArray(a))a=a?.data??a?.candles??[];
+ return a.map(x=>({
+  o:Number(x.o??x.open),h:Number(x.h??x.high),
+  l:Number(x.l??x.low),c:Number(x.c??x.close),
+  t:Number(x.t??x.time??x.timestamp),v:Number(x.v??x.volume??0)
+ })).filter(x=>[x.o,x.h,x.l,x.c].every(Number.isFinite));
 }
-
+function ema(values,period){
+ if(values.length<period)return null;
+ let k=2/(period+1),e=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++)e=values[i]*k+e*(1-k);
+ return e;
+}
+function analyzeTF(c){
+ if(c.length<30)throw new Error("Insufficient candle history");
+ const closes=c.map(x=>x.c),last=c[c.length-1],prev=c[c.length-2];
+ const e9=ema(closes,9),e21=ema(closes,21);
+ let trend="SIDEWAYS",bias="NEUTRAL";
+ if(e9!==null&&e21!==null){
+  if(last.c>e9&&e9>e21){trend="BULLISH";bias="BUY"}
+  else if(last.c<e9&&e9<e21){trend="BEARISH";bias="SELL"}
+ }
+ const prior=c.slice(-21,-1);
+ const high=Math.max(...prior.map(x=>x.h));
+ const low=Math.min(...prior.map(x=>x.l));
+ let structure="RANGE";
+ if(last.c>high)structure="BOS BULLISH";
+ else if(last.c<low)structure="BOS BEARISH";
+ else if(prev.c>prev.o&&last.c<prev.l)structure="POSSIBLE CHoCH";
+ else if(prev.c<prev.o&&last.c>prev.h)structure="POSSIBLE CHoCH";
+ const sweepHigh=last.h>high&&last.c<high;
+ const sweepLow=last.l<low&&last.c>low;
+ let sweep=sweepHigh?"BUY-SIDE LIQUIDITY SWEPT":sweepLow?"SELL-SIDE LIQUIDITY SWEPT":"NO CLEAR SWEEP";
+ let fvg="NO CLEAR FVG";
+ const a=c[c.length-3],b=c[c.length-2],z=c[c.length-1];
+ if(a.h<z.l)fvg="BULLISH FVG";
+ else if(a.l>z.h)fvg="BEARISH FVG";
+ const swingHigh=Math.max(...c.slice(-30).map(x=>x.h));
+ const swingLow=Math.min(...c.slice(-30).map(x=>x.l));
+ const mid=(swingHigh+swingLow)/2;
+ const zone=last.c>mid?"PREMIUM":last.c<mid?"DISCOUNT":"EQUILIBRIUM";
+ const atr=c.slice(-14).reduce((s,x)=>s+(x.h-x.l),0)/14;
+ return {trend,bias,structure,sweep,fvg,zone,atr,price:last.c,high:swingHigh,low:swingLow,ema9:e9,ema21:e21,last};
+}
+function getSession(){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+ const h=Number(parts.find(x=>x.type==="hour").value);
+ if(h>=7&&h<10)return "LONDON OPEN WINDOW (APPROX)";
+ if(h>=12&&h<16)return "NEW YORK WINDOW (APPROX)";
+ if(h>=0&&h<7)return "ASIA WINDOW (APPROX)";
+ return "OUTSIDE MAIN WINDOWS";
+}
+function renderTF(results){
+ document.getElementById("tfRows").innerHTML=results.map(r=>
+ `<tr><td>${r.tf}</td><td class="${r.a.trend==="BULLISH"?"buy":r.a.trend==="BEARISH"?"sell":"wait"}">${r.a.trend}</td><td>${r.a.bias}</td><td>${r.a.structure}</td></tr>`
+ ).join("");
+}
+function tile(name,value){
+ return `<div class="tile">${name}<b>${value}</b></div>`;
+}
+function renderSMC(a){
+ document.getElementById("smcGrid").innerHTML=
+ tile("Market Structure",a.structure)+tile("Liquidity Sweep",a.sweep)+
+ tile("Fair Value Gap",a.fvg)+tile("Order Block","Approximate candle zone only")+
+ tile("Premium / Discount",a.zone)+tile("ICT Session",getSession());
+}
+function renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason){
+ const cls=direction==="BUY"?"buy":direction==="SELL"?"sell":"wait";
+ document.getElementById("tradeCard").innerHTML=`
+ <div class="muted">MULTI-TIMEFRAME TRADE SETUP</div>
+ <div class="price ${cls}">${direction}</div>
+ <div class="grid">
+  <div class="tile">Entry<b>${fmt(entry)}</b></div>
+  <div class="tile">Stop Loss<b>${fmt(sl)}</b></div>
+  <div class="tile">Target 1<b>${fmt(tp1)}</b></div>
+  <div class="tile">Target 2<b>${fmt(tp2)}</b></div>
+  <div class="tile">Target 3<b>${fmt(tp3)}</b></div>
+  <div class="tile">Confluence Score<b>${score}/100</b></div>
+ </div><p class="muted">${reason}</p>`;
+}
+function renderScenarios(a,direction,entry,sl,tp1,tp2,tp3){
+ const risk=Math.max(a.atr*.25,Math.abs(entry-sl));
+ const buyEntry=a.price,buySL=a.price-risk,buyTP=a.price+risk*2;
+ const sellEntry=a.price,sellSL=a.price+risk,sellTP=a.price-risk*2;
+ document.getElementById("scenarios").innerHTML=
+ `<div class="tile buy">BUY Scenario<b>${a.trend==="BULLISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(buyEntry)}<br>SL: ${fmt(buySL)}<br>TP: ${fmt(buyTP)}</div>`+
+ `<div class="tile sell">SELL Scenario<b>${a.trend==="BEARISH"?"CONFLUENCE":"NOT CONFIRMED"}</b>Entry: ${fmt(sellEntry)}<br>SL: ${fmt(sellSL)}<br>TP: ${fmt(sellTP)}</div>`+
+ `<div class="tile wait">WAIT Scenario<b>${direction==="WAIT"?"ACTIVE":"MONITOR"}</b>Wait for candle close and confirmation.</div>`;
+}
 async function runAnalysis(){
- if(analysisBusy)return;
- analysisBusy=true;
- const market=el("aiMarket").value;
- const symbol=market==="GOLD"?"XAUUSD":"BTCUSDT";
- const endpoint=market==="GOLD"?"/api/forex/kline":"/api/crypto/kline";
- const panel=el("analysisResult"),detail=el("candleAnalysis");
- panel.className="signal";
- panel.innerHTML="<strong>ANALYSING MARKET...</strong><div class='muted'>Loading 100 candles.</div>";
- detail.innerHTML="<div class='cyan'>JARVIS TECHNICAL ENGINE</div><p class='muted'>Calculating market structure...</p>";
-
+ const btn=document.getElementById("runBtn");
+ btn.disabled=true;setMessage("Loading candles across 7 timeframes...");
+ const m=MARKETS[current];
  try{
-  const r=await fetch(API_BASE+endpoint+"?code="+symbol+"&kType=3&limit=100");
-  if(!r.ok)throw Error("Candle API HTTP "+r.status);
-  const p=await r.json();
-  if(!p.success||!Array.isArray(p.data?.data))throw Error("Invalid candle data");
-  const data=p.data.data.map(x=>({
-   time:Number(x.t),open:Number(x.o),high:Number(x.h),
-   low:Number(x.l),close:Number(x.c),volume:Number(x.v||0)
-  })).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite))
-    .sort((a,b)=>a.time-b.time);
-  if(data.length<40)throw Error("Not enough candles for analysis");
-
-  const last=data[data.length-1],prev=data[data.length-2];
-  const recent=data.slice(-20),older=data.slice(-40,-20);
-  const oldHigh=Math.max(...older.map(x=>x.high));
-  const oldLow=Math.min(...older.map(x=>x.low));
-  const swingHigh=Math.max(...recent.slice(0,-1).map(x=>x.high));
-  const swingLow=Math.min(...recent.slice(0,-1).map(x=>x.low));
-  const rangeHigh=Math.max(...recent.map(x=>x.high));
-  const rangeLow=Math.min(...recent.map(x=>x.low));
-  const midpoint=(rangeHigh+rangeLow)/2;
-  const volatility=atr(data);
-  const fastEMA=ema(data.slice(-30).map(x=>x.close),9);
-  const slowEMA=ema(data.slice(-50).map(x=>x.close),21);
-
-  let structure="RANGE",structureReason="No confirmed range breakout.";
-  if(last.close>oldHigh){structure="BULLISH BOS";structureReason="Close above previous 20-candle swing range."}
-  else if(last.close<oldLow){structure="BEARISH BOS";structureReason="Close below previous 20-candle swing range."}
-  else if(prev.close>oldHigh&&last.close<oldHigh){structure="BEARISH CHoCH";structureReason="Price returned below previous swing high."}
-  else if(prev.close<oldLow&&last.close>oldLow){structure="BULLISH CHoCH";structureReason="Price returned above previous swing low."}
-
-  let liquidity="No confirmed sweep";
-  let sweepSide="NONE";
-  if(last.high>swingHigh&&last.close<swingHigh){liquidity="Buy-side liquidity sweep";sweepSide="SELL"}
-  else if(last.low<swingLow&&last.close>swingLow){liquidity="Sell-side liquidity sweep";sweepSide="BUY"}
-
-  let fvg="No recent 3-candle FVG";
-  for(let i=data.length-1;i>=Math.max(2,data.length-20);i--){
-   const a=data[i-2],c=data[i];
-   if(c.low>a.high){fvg="Bullish FVG "+fmt(a.high)+" – "+fmt(c.low);break}
-   if(c.high<a.low){fvg="Bearish FVG "+fmt(c.high)+" – "+fmt(a.low);break}
-  }
-
-  let orderBlock="No clear opposing candle before recent breakout";
-  for(let i=data.length-2;i>=Math.max(1,data.length-12);i--){
-   const c=data[i];
-   if(structure.includes("BULLISH")&&c.close<c.open){
-    orderBlock="Possible bullish OB: "+fmt(c.low)+" – "+fmt(c.high);break;
-   }
-   if(structure.includes("BEARISH")&&c.close>c.open){
-    orderBlock="Possible bearish OB: "+fmt(c.low)+" – "+fmt(c.high);break;
-   }
-  }
-
-  const pattern=candlePattern(last,prev);
-  const momentum=last.close>prev.close?"Bullish":last.close<prev.close?"Bearish":"Neutral";
-  const position=last.close>midpoint?"Premium":last.close<midpoint?"Discount":"Equilibrium";
-
-  let bull=0,bear=0;
-  if(structure.includes("BULLISH"))bull+=3;
-  if(structure.includes("BEARISH"))bear+=3;
-  if(sweepSide==="BUY")bull+=2;
-  if(sweepSide==="SELL")bear+=2;
-  if(fastEMA>slowEMA)bull++;
-  if(fastEMA<slowEMA)bear++;
-  if(last.close>midpoint)bull++;
-  if(last.close<midpoint)bear++;
-  if(momentum==="Bullish")bull++;
-  if(momentum==="Bearish")bear++;
-  if(pattern.includes("Bullish"))bull++;
-  if(pattern.includes("Bearish"))bear++;
-
-  let bias="WAIT / NO TRADE",direction="WAIT",cls="";
-  if(bull>=4&&bull>bear+1){bias="BULLISH BIAS";direction="BUY";cls="green"}
-  else if(bear>=4&&bear>bull+1){bias="BEARISH BIAS";direction="SELL";cls="red"}
-
-  const score=Math.round(Math.max(bull,bear)/(bull+bear||1)*100);
-  const confidence=direction==="WAIT"?Math.min(score,50):Math.min(90,Math.round(45+Math.max(bull,bear)*5));
-  const riskBuffer=volatility*0.2;
-  let entry=last.close,stop=0,tp1=0,tp2=0,tp3=0,setup="No trade setup: wait for confirmation.";
+  const settled=await Promise.all(TFS.map(async tf=>{
+   const j=await getJSON(candleUrl(m,tf.k));
+   const candles=normalizeCandles(j);
+   if(candles.length<30)throw new Error(tf.name+" insufficient candles");
+   return {tf:tf.name,a:analyzeTF(candles),candles};
+  }));
+  renderTF(settled);
+  const main=settled.find(x=>x.tf==="M15").a;
+  renderSMC(main);
+  const votes=settled.reduce((v,x)=>{
+   if(x.a.bias==="BUY")v.buy++;
+   if(x.a.bias==="SELL")v.sell++;
+   return v;
+  },{buy:0,sell:0});
+  const score=Math.round(Math.max(votes.buy,votes.sell)/TFS.length*100);
+  let direction="WAIT";
+  if(votes.buy>=5&&votes.buy>votes.sell)direction="BUY";
+  if(votes.sell>=5&&votes.sell>votes.buy)direction="SELL";
+  const entry=main.price;
+  const buffer=Math.max(main.atr*.35,0.00001);
+  let sl,tp1,tp2,tp3;
   if(direction==="BUY"){
-   stop=Math.min(swingLow,last.low)-riskBuffer;
-   const risk=entry-stop;
-   if(risk>0){tp1=entry+risk;tp2=entry+2*risk;tp3=entry+3*risk;setup="BUY setup (rule-based estimate)"}
-   else direction="WAIT";
+   sl=Math.min(main.low,entry-buffer);
+   const r=entry-sl;tp1=entry+r;tp2=entry+r*2;tp3=entry+r*3;
   }else if(direction==="SELL"){
-   stop=Math.max(swingHigh,last.high)+riskBuffer;
-   const risk=stop-entry;
-   if(risk>0){tp1=entry-risk;tp2=entry-2*risk;tp3=entry-3*risk;setup="SELL setup (rule-based estimate)"}
-   else direction="WAIT";
-  }
-
-  const utcHour=new Date().getUTCHours();
-  let kill="Outside approximate ICT windows";
-  if(utcHour>=7&&utcHour<10)kill="Approx. London Kill Zone";
-  if(utcHour>=12&&utcHour<15)kill="Approx. New York Kill Zone";
-
-  panel.innerHTML=
-   "<div class='cyan'>JARVIS MARKET BIAS</div><strong class='"+cls+"'>"+bias+"</strong>"+
-   "<div class='muted'>"+market+" · 15 Minutes · "+data.length+" candles"+
-   "<br>Latest candle close: $"+fmt(last.close)+
-   "<br>Analysis confidence score: "+confidence+"% (heuristic, not probability)</div>";
-
-  const tiles=[
-   makeTile("SMC · MARKET STRUCTURE",structure+" — "+structureReason),
-   makeTile("SMC · LIQUIDITY",liquidity),
-   makeTile("SMC · ORDER BLOCK",orderBlock),
-   makeTile("SMC · FAIR VALUE GAP",fvg),
-   makeTile("ICT · PREMIUM / DISCOUNT",position+" · Midpoint "+fmt(midpoint)),
-   makeTile("ICT · KILL ZONE",kill+" · approximate UTC session window"),
-   makeTile("PRICE ACTION",pattern),
-   makeTile("EMA TREND","EMA 9: "+fmt(fastEMA)+" · EMA 21: "+fmt(slowEMA)),
-   makeTile("SUPPORT / RESISTANCE","Support: "+fmt(rangeLow)+" · Resistance: "+fmt(rangeHigh)),
-   makeTile("ATR VOLATILITY","14-period ATR: "+fmt(volatility))
-  ];
-
-  let tradeHTML="";
-  if(direction!=="WAIT"){
-   tradeHTML=
-   "<div class='tile' style='margin-top:12px'><b>TRADE SETUP · "+direction+"</b>"+
-   "<span>Entry: "+fmt(entry)+"<br>Stop Loss: "+fmt(stop)+
-   "<br>Target 1: "+fmt(tp1)+" (1:1)<br>Target 2: "+fmt(tp2)+
-   " (1:2)<br>Target 3: "+fmt(tp3)+" (1:3)</span></div>";
+   sl=Math.max(main.high,entry+buffer);
+   const r=sl-entry;tp1=entry-r;tp2=entry-r*2;tp3=entry-r*3;
   }else{
-   tradeHTML="<div class='tile' style='margin-top:12px'><b>TRADE SETUP</b><span>"+setup+"</span></div>";
+   sl=entry-buffer;tp1=entry+buffer;tp2=entry+buffer*2;tp3=entry+buffer*3;
   }
-
-  detail.innerHTML=
-   "<div class='cyan' style='margin-bottom:12px'>JARVIS ADVANCED TECHNICAL ANALYSIS</div>"+
-   "<div class='tiles'>"+tiles.join("")+"</div>"+tradeHTML+
-   "<hr><div class='small'>Source: iTick · Last candle: "+new Date(last.time).toLocaleString()+
-   "<br>SMC/ICT labels are simplified candle-based estimates, not verified institutional order flow. Order blocks and kill zones are approximate. Confidence is a heuristic score, not a statistical win probability. Targets are illustrative, not guaranteed signals.</div>";
-
-  saveHistory(market,"15 Minutes",bias,last.close,Number(latestQuotes[market]?.chp||0));
+  const reason=`Bullish timeframes: ${votes.buy}/7. Bearish timeframes: ${votes.sell}/7. M15 structure: ${main.structure}. This is a rule-based candle analysis, not a verified institutional signal.`;
+  renderTrade(direction,entry,sl,tp1,tp2,tp3,score,reason);
+  renderScenarios(main,direction,entry,sl,tp1,tp2,tp3);
+  const last=main.last;
+  const date=last.t?new Date(last.t).toLocaleString():"Not supplied";
+  document.getElementById("info").innerHTML=`
+  <div class="muted">SOURCE: iTick via JARVIS GO API</div>
+  <p>Market: <b>${m.code}</b></p>
+  <p>Last M15 candle: <b>${date}</b></p>
+  <p>Timeframes loaded: <b>7 / 7</b></p>
+  <p>SMC / ICT: <b>Simplified candle-based analysis</b></p>
+  <p>BUY votes: <b>${votes.buy}</b> | SELL votes: <b>${votes.sell}</b></p>
+  <p>Confluence score: <b>${score}/100</b></p>
+  <p class="muted">Order flow is not verified. Order block and kill zone are approximate. Confidence is a score, not a statistically validated win probability. Targets are not guaranteed signals.</p>`;
+  lastAnalysis={market:m.code,direction,entry,sl,tp1,tp2,tp3,score};
+  setMessage("Analysis complete • "+new Date().toLocaleTimeString());
  }catch(e){
-  panel.innerHTML="<strong class='red'>ANALYSIS ERROR</strong><div class='muted'>"+esc(e.message)+"</div>";
-  detail.innerHTML="<div class='red'>Technical analysis could not be completed: "+esc(e.message)+"</div>";
- }finally{analysisBusy=false}
+  setMessage("ANALYSIS ERROR: "+e.message);
+  document.getElementById("info").innerHTML="<b>Analysis error</b><p>"+e.message+"</p>Check API access and candle data.";
+ }finally{btn.disabled=false}
 }
-
-function showSetup(){
- const entry=Number(el("entryPrice").value),stop=Number(el("stopPrice").value);
- const targets=[1,2,3].map(i=>Number(el("target"+i).value));
- const out=el("setupResult");
- if(!Number.isFinite(entry)||!Number.isFinite(stop)||entry<=0||stop<=0||entry===stop){
-  out.textContent="Enter valid entry and stop loss.";return;
- }
- const risk=Math.abs(entry-stop);
- let html="Risk distance: "+fmt(risk);
- targets.forEach((t,i)=>{if(t>0)html+="<br>Target "+(i+1)+" R:R: "+(Math.abs(t-entry)/risk).toFixed(2)+":1"});
- out.innerHTML=html;
+function calcRisk(){
+ const b=Number(document.getElementById("balance").value);
+ const r=Number(document.getElementById("risk").value);
+ if(b<=0||r<=0){document.getElementById("riskResult").textContent="Enter valid values";return}
+ document.getElementById("riskResult").textContent="Risk amount: "+fmt(b*r/100);
 }
-function calculateRisk(){
- const balance=Number(el("balance").value),pct=Number(el("riskPercent").value);
- const entry=Number(el("riskEntry").value),stop=Number(el("riskStop").value);
- const out=el("riskResult");
- if(balance<=0||pct<=0||pct>100||entry<=0||stop<=0||entry===stop){
-  out.textContent="Enter valid balance, risk, entry and stop.";return;
- }
- const amount=balance*pct/100,distance=Math.abs(entry-stop);
- out.innerHTML="Maximum planned risk: "+fmt(amount)+
- "<br>Entry to SL distance: "+fmt(distance)+
- "<br>Basic position units: "+(amount/distance).toFixed(4);
-}
-function saveHistory(market,timeframe,bias,price,change){
- let h=[];
- try{h=JSON.parse(localStorage.getItem("jarvisHistory")||"[]")}catch(e){}
- h.unshift({market,timeframe,bias,price,change,time:new Date().toLocaleString()});
- h=h.slice(0,20);
- try{localStorage.setItem("jarvisHistory",JSON.stringify(h))}catch(e){}
- renderHistory();
-}
-function renderHistory(){
- let h=[];
- try{h=JSON.parse(localStorage.getItem("jarvisHistory")||"[]")}catch(e){}
- const box=el("historyList");
- if(!h.length){box.textContent="No analysis performed yet.";return}
- box.innerHTML=h.map(x=>"<div class='history-item'><b>"+esc(x.market)+"</b> · "+esc(x.timeframe)+
- "<br>"+esc(x.bias)+" · $"+fmt(x.price)+" · "+Number(x.change||0).toFixed(2)+"%"+
- "<br>"+esc(x.time)+"</div>").join("");
-}
-getQuote("GOLD");
-getQuote("BTC");
-setInterval(()=>getQuote("GOLD"),5000);
-setInterval(()=>getQuote("BTC"),5000);
-renderHistory();
+refreshQuotes();
+setInterval(refreshQuotes,5000);
 </script>
 </body>
 </html>
