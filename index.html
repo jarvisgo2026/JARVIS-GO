@@ -4,216 +4,352 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS GO | AI Trading Terminal</title>
+<title>JARVIS GO - AI Trading Terminal</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#070d18;color:#eaf6ff;font-family:Arial,sans-serif}
-header{padding:18px 16px;background:#0b1526;border-bottom:1px solid #153b58;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#20d9ff}
+:root{--bg:#070d18;--panel:#101d30;--line:#1b4563;--cyan:#20d9ff;--green:#42e6a1;--red:#ff6378;--muted:#89a5bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#edf7ff;font-family:Arial,sans-serif}
+header{background:#0b1526;border-bottom:1px solid var(--line);padding:17px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--cyan)}
 .logo span{color:white}
-.status{font-size:11px;color:#42e6a4}
-nav{display:flex;gap:18px;padding:13px 16px;overflow-x:auto;background:#0a1220;border-bottom:1px solid #18304a}
-nav a{color:#9bb5ca;text-decoration:none;font-size:13px;white-space:nowrap}
-main{max-width:1100px;margin:auto;padding:18px 14px}
-h2{font-size:18px;margin:12px 0 15px;color:#dff8ff}
-.sub{font-size:12px;color:#7896ad;margin-top:5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px}
-.card{background:linear-gradient(145deg,#101e32,#0b1424);border:1px solid #193d59;border-radius:13px;padding:17px;margin-bottom:14px}
-.cardtop{display:flex;justify-content:space-between;align-items:center}
-.symbol{font-size:14px;font-weight:bold;letter-spacing:1px}
-.live{font-size:10px;color:#45e6a2;border:1px solid #22694f;padding:4px 8px;border-radius:20px}
-.price{font-size:29px;font-weight:bold;margin:17px 0 8px;color:#f2fbff;overflow-wrap:anywhere}
-.change{font-size:13px;color:#43e6a1}
-.stats{display:flex;justify-content:space-between;margin-top:17px;font-size:11px;color:#86a3b9;gap:8px}
-.stats strong{display:block;color:#dcefff;margin-top:5px;font-size:12px}
-.updated{font-size:10px;color:#67869f;margin-top:14px}
-.panel-title{font-size:14px;color:#20d9ff;margin-bottom:13px}
-.market-buttons{display:flex;gap:9px;flex-wrap:wrap}
-.market-buttons button{background:#10243a;color:#bdeaff;border:1px solid #1c5573;border-radius:7px;padding:10px 17px}
-.market-buttons button.active{background:#087da0;color:white}
-#chart{height:440px;width:100%;overflow:hidden;border-radius:9px}
-iframe{width:100%;height:100%;border:0}
-input{width:100%;padding:12px;margin:8px 0;background:#07111f;border:1px solid #23445d;color:white;border-radius:7px}
-.result{color:#43e6a1;font-size:18px;margin-top:12px}
-footer{text-align:center;padding:25px;color:#56758e;font-size:11px}
-.error{color:#ff8585;font-size:11px;margin-top:8px}
-@media(max-width:500px){.price{font-size:25px}#chart{height:350px}}
+.status{font-size:11px;color:var(--green)}
+nav{display:flex;gap:18px;overflow-x:auto;padding:14px;background:#0a1220;border-bottom:1px solid var(--line)}
+nav a{color:#a9c1d4;text-decoration:none;font-size:12px;white-space:nowrap}
+main{max-width:1100px;margin:auto;padding:15px}
+h2{font-size:18px;margin:18px 0 6px;color:#e6f8ff}
+.sub{font-size:12px;color:var(--muted);margin:5px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#11223a,#0b1424);border:1px solid var(--line);border-radius:13px;padding:16px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.symbol{font-size:13px;font-weight:bold;letter-spacing:1px}
+.live{font-size:10px;color:var(--green);border:1px solid #23694f;padding:5px 8px;border-radius:20px}
+.price{font-size:28px;font-weight:bold;margin:17px 0 7px;overflow-wrap:anywhere}
+.change{font-size:13px;color:var(--green)}
+.stats{display:flex;justify-content:space-between;margin-top:17px;color:var(--muted);font-size:11px}
+.stats strong{display:block;color:white;margin-top:5px}
+.updated,.small{font-size:10px;color:#7896ad;margin-top:12px}
+.error{font-size:11px;color:var(--red);margin-top:8px}
+.panel-title{font-size:13px;color:var(--cyan);font-weight:bold;margin-bottom:14px}
+button,select,input{font:inherit}
+button{background:#102c45;border:1px solid #216083;color:#dff8ff;padding:11px 14px;border-radius:7px;cursor:pointer}
+button.active,button.primary{background:#087da0;color:white}
+button:active{opacity:.8}
+.market-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#chart{height:420px;width:100%;overflow:hidden;border-radius:8px;background:#080f1c}
+#chart iframe{width:100%;height:100%;border:0}
+label{display:block;font-size:12px;color:#a9c1d4;margin:12px 0 5px}
+input,select{width:100%;padding:12px;background:#07111f;color:white;border:1px solid #23445d;border-radius:7px}
+.action{width:100%;margin-top:15px;background:#087da0;font-weight:bold}
+.signal{border-radius:10px;padding:18px;text-align:center;background:#0a1727;border:1px solid var(--line);margin-top:15px}
+.signal strong{display:block;font-size:27px;margin:8px}
+.signal.up strong{color:var(--green)}
+.signal.down strong{color:var(--red)}
+.signal.neutral strong{color:#ffd36b}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:#0a1727;border:1px solid #1a3b55;border-radius:9px;padding:13px}
+.tile b{display:block;color:var(--cyan);font-size:12px;margin-bottom:7px}
+.tile span{font-size:12px;color:#c1d4e5}
+.result{color:var(--green);font-size:15px;margin-top:14px;line-height:1.7}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.history-item{border-bottom:1px solid #1b344c;padding:10px 0;font-size:12px;color:#b9d1e3}
+footer{text-align:center;padding:25px;color:#67839b;font-size:11px}
+@media(max-width:500px){main{padding:11px}.price{font-size:24px}#chart{height:350px}.tiles{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">JARVIS <span>GO</span></div>
-  <div class="status">● TERMINAL ONLINE</div>
+ <div class="logo">JARVIS <span>GO</span></div>
+ <div class="status">● TERMINAL ONLINE</div>
 </header>
 
 <nav>
-  <a href="#dashboard">Dashboard</a>
-  <a href="#markets">Live Markets</a>
-  <a href="#chartsection">Trading Chart</a>
-  <a href="#risk">Risk Calculator</a>
+ <a href="#dashboard">Dashboard</a>
+ <a href="#markets">Live Market</a>
+ <a href="#chartsection">Trading Chart</a>
+ <a href="#analysis">AI Analysis</a>
+ <a href="#risk">Risk Calculator</a>
+ <a href="#history">History</a>
 </nav>
 
 <main id="dashboard">
-  <h2>MARKET OVERVIEW</h2>
-  <p class="sub">Real-time market quotes | Powered by iTick</p>
 
-  <div class="grid" id="markets">
+<h2>MARKET OVERVIEW</h2>
+<p class="sub">Live market quotes powered by iTick</p>
 
-    <div class="card">
-      <div class="cardtop">
-        <div class="symbol">GOLD · XAUUSD</div>
-        <div class="live">● LIVE</div>
-      </div>
-      <div class="price" id="goldPrice">Loading...</div>
-      <div class="change" id="goldChange">Connecting to GOLD feed...</div>
-      <div class="stats">
-        <div>HIGH<strong id="goldHigh">--</strong></div>
-        <div>LOW<strong id="goldLow">--</strong></div>
-      </div>
-      <div class="updated" id="goldUpdated">Waiting for live data...</div>
-      <div class="error" id="goldError"></div>
-    </div>
+<div class="grid" id="markets">
 
-    <div class="card">
-      <div class="cardtop">
-        <div class="symbol">BITCOIN · BTCUSDT</div>
-        <div class="live">● LIVE</div>
-      </div>
-      <div class="price" id="btcPrice">Loading...</div>
-      <div class="change" id="btcChange">Connecting to BTC feed...</div>
-      <div class="stats">
-        <div>HIGH<strong id="btcHigh">--</strong></div>
-        <div>LOW<strong id="btcLow">--</strong></div>
-      </div>
-      <div class="updated" id="btcUpdated">Waiting for live data...</div>
-      <div class="error" id="btcError"></div>
-    </div>
-
+ <div class="card">
+  <div class="top">
+   <div class="symbol">GOLD · XAUUSD</div>
+   <div class="live">● LIVE</div>
   </div>
+  <div class="price" id="goldPrice">Loading...</div>
+  <div class="change" id="goldChange">Connecting...</div>
+  <div class="stats">
+   <div>HIGH<strong id="goldHigh">--</strong></div>
+   <div>LOW<strong id="goldLow">--</strong></div>
+  </div>
+  <div class="updated" id="goldUpdated">Waiting for data</div>
+  <div class="error" id="goldError"></div>
+ </div>
 
-  <section id="chartsection">
-    <h2>LIVE TRADING CHART</h2>
-    <div class="card">
-      <div class="panel-title">TRADINGVIEW MARKET CHART</div>
-      <div class="market-buttons">
-        <button class="active" onclick="changeChart('BINANCE:BTCUSDT',this)">BTC</button>
-        <button onclick="changeChart('OANDA:XAUUSD',this)">GOLD</button>
-        <button onclick="changeChart('FX:EURUSD',this)">EURUSD</button>
-      </div>
-      <div style="height:12px"></div>
-      <div id="chart">
-        <iframe id="chartFrame" title="TradingView Chart"
-        src="https://s.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&interval=15&theme=dark&style=1&locale=en&toolbar_bg=%230b1526&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true"
-        allowtransparency="true" scrolling="no"></iframe>
-      </div>
-    </div>
-  </section>
+ <div class="card">
+  <div class="top">
+   <div class="symbol">BITCOIN · BTCUSDT</div>
+   <div class="live">● LIVE</div>
+  </div>
+  <div class="price" id="btcPrice">Loading...</div>
+  <div class="change" id="btcChange">Connecting...</div>
+  <div class="stats">
+   <div>HIGH<strong id="btcHigh">--</strong></div>
+   <div>LOW<strong id="btcLow">--</strong></div>
+  </div>
+  <div class="updated" id="btcUpdated">Waiting for data</div>
+  <div class="error" id="btcError"></div>
+ </div>
 
-  <section id="risk">
-    <h2>RISK CALCULATOR</h2>
-    <div class="card">
-      <div class="panel-title">TRADE POSITION CALCULATOR</div>
-      <label>Account Balance</label>
-      <input id="balance" type="number" placeholder="Enter account balance">
-      <label>Risk Percentage (%)</label>
-      <input id="riskPercent" type="number" value="1">
-      <label>Stop Loss Distance (Points)</label>
-      <input id="stopDistance" type="number" placeholder="Enter stop loss distance">
-      <button onclick="calculateRisk()" style="padding:11px 18px;background:#087da0;border:0;border-radius:7px;color:white">CALCULATE</button>
-      <div class="result" id="riskResult"></div>
-    </div>
-  </section>
+</div>
+
+<section id="chartsection">
+<h2>LIVE TRADING CHART</h2>
+<p class="sub">TradingView professional charts</p>
+<div class="card">
+ <div class="market-buttons">
+  <button class="active" onclick="changeChart('BINANCE:BTCUSDT',this)">BTC</button>
+  <button onclick="changeChart('OANDA:XAUUSD',this)">GOLD</button>
+  <button onclick="changeChart('FX:EURUSD',this)">EURUSD</button>
+ </div>
+ <div id="chart">
+  <iframe id="chartFrame" title="TradingView Chart"
+   src="https://s.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&interval=15&theme=dark&style=1&locale=en&toolbar_bg=%230b1526&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true"
+   allowtransparency="true" scrolling="no"></iframe>
+ </div>
+</div>
+</section>
+
+<section id="analysis">
+<h2>JARVIS AI ANALYSIS</h2>
+<p class="sub">Market direction dashboard and technical analysis workspace</p>
+
+<div class="card">
+ <div class="panel-title">ANALYSIS CONFIGURATION</div>
+ <label>Select Market</label>
+ <select id="aiMarket" onchange="updateAnalysisPrice()">
+  <option value="GOLD">GOLD · XAUUSD</option>
+  <option value="BTC">BITCOIN · BTCUSDT</option>
+ </select>
+
+ <label>Timeframe</label>
+ <select id="aiTimeframe">
+  <option>5 Minutes</option>
+  <option selected>15 Minutes</option>
+  <option>30 Minutes</option>
+  <option>1 Hour</option>
+  <option>4 Hours</option>
+  <option>1 Day</option>
+ </select>
+
+ <button class="action" onclick="runAnalysis()">RUN MARKET ANALYSIS</button>
+
+ <div id="analysisResult" class="signal neutral">
+  <div class="panel-title">JARVIS MARKET BIAS</div>
+  <strong>WAIT</strong>
+  <div class="muted">Run analysis to inspect the available live quote.</div>
+ </div>
+ <div class="small">Market bias is based on available quote data only. It is not a verified trading signal.</div>
+</div>
+
+<div class="card">
+ <div class="panel-title">TECHNICAL ANALYSIS MODULES</div>
+ <div class="tiles">
+  <div class="tile"><b>SMC ANALYSIS</b><span>Order Block, BOS, CHoCH and liquidity analysis require candle history.</span></div>
+  <div class="tile"><b>ICT ANALYSIS</b><span>FVG, Kill Zones, Liquidity Sweep and Premium / Discount require candle history.</span></div>
+  <div class="tile"><b>PRICE ACTION</b><span>Live quote direction is available. Candle patterns are awaiting candle data.</span></div>
+  <div class="tile"><b>MULTI TIMEFRAME</b><span>5m, 15m, 30m, 1H, 4H and 1D chart selection is available.</span></div>
+ </div>
+</div>
+
+<div class="card">
+ <div class="panel-title">TRADE SETUP WORKSPACE</div>
+ <p class="muted">Enter your own planned trade levels. These fields do not generate an automatic entry recommendation.</p>
+ <label>Entry Price</label>
+ <input id="entryPrice" type="number" step="any" placeholder="Enter planned entry">
+ <label>Stop Loss</label>
+ <input id="stopPrice" type="number" step="any" placeholder="Enter stop loss">
+ <label>Target 1</label>
+ <input id="target1" type="number" step="any" placeholder="Enter target 1">
+ <label>Target 2</label>
+ <input id="target2" type="number" step="any" placeholder="Enter target 2">
+ <label>Target 3</label>
+ <input id="target3" type="number" step="any" placeholder="Enter target 3">
+ <button class="action" onclick="showSetup()">VIEW TRADE SETUP</button>
+ <div class="result" id="setupResult"></div>
+</div>
+</section>
+
+<section id="risk">
+<h2>RISK CALCULATOR</h2>
+<div class="card">
+ <div class="panel-title">POSITION SIZE CALCULATOR</div>
+ <label>Account Balance</label>
+ <input id="balance" type="number" placeholder="Enter account balance">
+ <label>Risk Percentage (%)</label>
+ <input id="riskPercent" type="number" value="1" step="any">
+ <label>Entry Price</label>
+ <input id="riskEntry" type="number" step="any" placeholder="Entry price">
+ <label>Stop Loss Price</label>
+ <input id="riskStop" type="number" step="any" placeholder="Stop loss price">
+ <button class="action" onclick="calculateRisk()">CALCULATE RISK</button>
+ <div class="result" id="riskResult"></div>
+ <p class="small">Position size is a basic price-distance calculation. Contract size, leverage, currency conversion and broker specifications are not included.</p>
+</div>
+</section>
+
+<section id="history">
+<h2>ANALYSIS HISTORY</h2>
+<div class="card">
+ <div class="panel-title">RECENT ANALYSIS</div>
+ <div id="historyList" class="muted">No analysis performed yet.</div>
+</div>
+</section>
+
 </main>
 
-<footer>JARVIS GO · PROFESSIONAL TRADING TERMINAL</footer>
+<footer>JARVIS GO · PROFESSIONAL TRADING TERMINAL · ANALYSIS WORKSPACE</footer>
 
 <script>
-const API_BASE = "https://jarvis-go-api.yewaleashish8.workers.dev";
+const API_BASE="https://jarvis-go-api.yewaleashish8.workers.dev";
+let latestQuotes={GOLD:null,BTC:null};
 
-function formatPrice(value){
-  return Number(value).toLocaleString("en-US",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
+function fmt(v){
+ const n=Number(v);
+ return Number.isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"--";
 }
 
-async function getGoldQuote(){
-  const errorEl = document.getElementById("goldError");
-  try{
-    const response = await fetch(API_BASE + "/api/forex/quote");
-    if(!response.ok) throw new Error("HTTP " + response.status);
-    const result = await response.json();
-    if(!result.success || !result.data || !result.data.data)
-      throw new Error("Invalid GOLD response");
-
-    const q = result.data.data;
-    document.getElementById("goldPrice").textContent = "$" + formatPrice(q.ld);
-    const change = Number(q.chp || 0);
-    document.getElementById("goldChange").textContent =
-      (change >= 0 ? "▲ +" : "▼ ") + change.toFixed(2) + "%";
-    document.getElementById("goldHigh").textContent = formatPrice(q.h);
-    document.getElementById("goldLow").textContent = formatPrice(q.l);
-    document.getElementById("goldUpdated").textContent =
-      "Updated: " + new Date().toLocaleTimeString();
-    errorEl.textContent = "";
-  }catch(error){
-    errorEl.textContent = "GOLD connection: " + error.message;
-  }
-}
-
-async function getCryptoQuote(){
-  const errorEl = document.getElementById("btcError");
-  try{
-    const response = await fetch(API_BASE + "/api/crypto/quote");
-    if(!response.ok) throw new Error("HTTP " + response.status);
-    const result = await response.json();
-    if(!result.success || !result.data || !result.data.data)
-      throw new Error("Invalid BTC response");
-
-    const q = result.data.data;
-    document.getElementById("btcPrice").textContent = "$" + formatPrice(q.ld);
-    const change = Number(q.chp || 0);
-    document.getElementById("btcChange").textContent =
-      (change >= 0 ? "▲ +" : "▼ ") + change.toFixed(2) + "%";
-    document.getElementById("btcHigh").textContent = formatPrice(q.h);
-    document.getElementById("btcLow").textContent = formatPrice(q.l);
-    document.getElementById("btcUpdated").textContent =
-      "Updated: " + new Date().toLocaleTimeString();
-    errorEl.textContent = "";
-  }catch(error){
-    errorEl.textContent = "BTC connection: " + error.message;
-  }
+async function getQuote(kind){
+ const isGold=kind==="GOLD";
+ const endpoint=isGold?"/api/forex/quote":"/api/crypto/quote";
+ const prefix=isGold?"gold":"btc";
+ try{
+  const response=await fetch(API_BASE+endpoint);
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const result=await response.json();
+  if(!result.success||!result.data||!result.data.data)throw new Error("Invalid quote response");
+  const q=result.data.data;
+  latestQuotes[kind]=q;
+  document.getElementById(prefix+"Price").textContent="$"+fmt(q.ld);
+  const change=Number(q.chp||0);
+  const changeEl=document.getElementById(prefix+"Change");
+  changeEl.textContent=(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%";
+  changeEl.style.color=change>=0?"#42e6a1":"#ff6378";
+  document.getElementById(prefix+"High").textContent=fmt(q.h);
+  document.getElementById(prefix+"Low").textContent=fmt(q.l);
+  document.getElementById(prefix+"Updated").textContent="Updated: "+new Date().toLocaleTimeString();
+  document.getElementById(prefix+"Error").textContent="";
+ }catch(e){
+  document.getElementById(prefix+"Error").textContent="Connection issue: "+e.message;
+ }
 }
 
 function changeChart(symbol,button){
-  document.querySelectorAll(".market-buttons button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  document.getElementById("chartFrame").src =
-    "https://s.tradingview.com/widgetembed/?symbol=" +
-    encodeURIComponent(symbol) +
-    "&interval=15&theme=dark&style=1&locale=en&toolbar_bg=%230b1526&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true";
+ document.querySelectorAll(".market-buttons button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("chartFrame").src=
+ "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(symbol)+
+ "&interval=15&theme=dark&style=1&locale=en&toolbar_bg=%230b1526&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true";
+}
+
+function updateAnalysisPrice(){
+ const market=document.getElementById("aiMarket").value;
+ const q=latestQuotes[market];
+ if(q)document.getElementById("analysisResult").innerHTML=
+ '<div class="panel-title">CURRENT MARKET PRICE</div><strong>$'+fmt(q.ld)+'</strong><div class="muted">Latest quote received</div>';
+}
+
+function runAnalysis(){
+ const market=document.getElementById("aiMarket").value;
+ const timeframe=document.getElementById("aiTimeframe").value;
+ const q=latestQuotes[market];
+ const panel=document.getElementById("analysisResult");
+ if(!q){
+  panel.className="signal neutral";
+  panel.innerHTML="<strong>WAIT</strong><div class='muted'>Live quote is not available. Please wait and retry.</div>";
+  return;
+ }
+ const change=Number(q.chp||0);
+ let bias="WAIT",cls="neutral",reason="The available quote does not show a clear direction.";
+ if(change>0.05){bias="BULLISH BIAS";cls="up";reason="Current quote is above the reported opening reference.";}
+ if(change< -0.05){bias="BEARISH BIAS";cls="down";reason="Current quote is below the reported opening reference.";}
+ panel.className="signal "+cls;
+ panel.innerHTML="<div class='panel-title'>JARVIS MARKET BIAS</div><strong>"+bias+"</strong>"+
+ "<div class='muted'>Market: "+market+" | Timeframe: "+timeframe+
+ "<br>Price: $"+fmt(q.ld)+" | Change: "+change.toFixed(2)+"%"+
+ "<br>"+reason+
+ "<br><br>This is quote-based direction only, not a BUY/SELL trade signal. Candle-based SMC, ICT and confirmation checks are not connected.</div>";
+ saveHistory(market,timeframe,bias,q.ld,change);
+}
+
+function showSetup(){
+ const entry=Number(document.getElementById("entryPrice").value);
+ const stop=Number(document.getElementById("stopPrice").value);
+ const t1=Number(document.getElementById("target1").value);
+ const t2=Number(document.getElementById("target2").value);
+ const t3=Number(document.getElementById("target3").value);
+ const out=document.getElementById("setupResult");
+ if(!entry||!stop||entry===stop){out.textContent="Enter a valid entry and stop loss.";return;}
+ const risk=Math.abs(entry-stop);
+ let html="Risk distance: "+fmt(risk);
+ if(t1)html+="<br>Target 1 R:R: "+(Math.abs(t1-entry)/risk).toFixed(2)+":1";
+ if(t2)html+="<br>Target 2 R:R: "+(Math.abs(t2-entry)/risk).toFixed(2)+":1";
+ if(t3)html+="<br>Target 3 R:R: "+(Math.abs(t3-entry)/risk).toFixed(2)+":1";
+ out.innerHTML=html;
 }
 
 function calculateRisk(){
-  const balance = Number(document.getElementById("balance").value);
-  const risk = Number(document.getElementById("riskPercent").value);
-  const distance = Number(document.getElementById("stopDistance").value);
-  if(balance<=0 || risk<=0 || distance<=0){
-    document.getElementById("riskResult").textContent="Please enter valid values.";
-    return;
-  }
-  const amount = balance * risk / 100;
-  const position = amount / distance;
-  document.getElementById("riskResult").textContent =
-    "Risk Amount: " + amount.toFixed(2) +
-    " | Position Units: " + position.toFixed(4);
+ const balance=Number(document.getElementById("balance").value);
+ const riskPct=Number(document.getElementById("riskPercent").value);
+ const entry=Number(document.getElementById("riskEntry").value);
+ const stop=Number(document.getElementById("riskStop").value);
+ const out=document.getElementById("riskResult");
+ if(balance<=0||riskPct<=0||riskPct>100||!entry||!stop||entry===stop){
+  out.textContent="Please enter valid balance, risk, entry and stop values.";
+  return;
+ }
+ const riskAmount=balance*riskPct/100;
+ const distance=Math.abs(entry-stop);
+ const units=riskAmount/distance;
+ out.innerHTML="Maximum planned risk: "+fmt(riskAmount)+
+ "<br>Entry to SL distance: "+fmt(distance)+
+ "<br>Basic position units: "+units.toFixed(4);
 }
 
-getGoldQuote();
-getCryptoQuote();
-setInterval(getGoldQuote,5000);
-setInterval(getCryptoQuote,5000);
+function saveHistory(market,timeframe,bias,price,change){
+ let history=[];
+ try{history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");}catch(e){}
+ history.unshift({market,timeframe,bias,price,change,time:new Date().toLocaleString()});
+ history=history.slice(0,20);
+ try{localStorage.setItem("jarvisHistory",JSON.stringify(history));}catch(e){}
+ renderHistory();
+}
+
+function renderHistory(){
+ let history=[];
+ try{history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");}catch(e){}
+ const box=document.getElementById("historyList");
+ if(!history.length){box.textContent="No analysis performed yet.";return;}
+ box.innerHTML=history.map(x=>
+ "<div class='history-item'><b>"+x.market+"</b> · "+x.timeframe+
+ "<br>"+x.bias+" · $"+fmt(x.price)+" · "+Number(x.change).toFixed(2)+"%"+
+ "<br>"+x.time+"</div>"
+ ).join("");
+}
+
+getQuote("GOLD");
+getQuote("BTC");
+setInterval(()=>getQuote("GOLD"),5000);
+setInterval(()=>getQuote("BTC"),5000);
+renderHistory();
 </script>
 </body>
 </html>
