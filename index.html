@@ -231,17 +231,53 @@ low:Number(x.l??x.low),close:Number(x.c??x.close)
 })).filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite))
 .sort((a,b)=>a.time-b.time).filter((x,i,a)=>i===0||x.time!==a[i-1].time);
 }
+
+/* iTick LIVE PRICE PARSER
+   Correct live price field: data.data.ld
+   The ld field is deliberately checked before reference/previous price fields.
+*/
 function findPrice(obj,depth=0){
-if(obj==null||depth>5)return null;
-if(Array.isArray(obj)){for(const v of obj){const p=findPrice(v,depth+1);if(p!==null)return p;}return null;}
-if(typeof obj!=="object")return null;
-for(const k of ["ld","last","lastPrice","last_price","price","close","c","p","bid"]){
-const v=obj[k];
-if(v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0)return Number(v);
+if(obj==null||depth>6)return null;
+
+if(Array.isArray(obj)){
+for(const item of obj){
+const result=findPrice(item,depth+1);
+if(result!==null)return result;
 }
-for(const v of Object.values(obj)){if(v&&typeof v==="object"){const p=findPrice(v,depth+1);if(p!==null)return p;}}
 return null;
 }
+
+if(typeof obj!=="object")return null;
+
+/* Exact iTick quote response path: data.data.ld */
+const exact=obj?.data?.data?.ld;
+if(exact!==undefined&&exact!==null&&exact!==""&&Number.isFinite(Number(exact))&&Number(exact)>0){
+return Number(exact);
+}
+
+/* Direct ld field on the current object */
+if(obj.ld!==undefined&&obj.ld!==null&&obj.ld!==""&&Number.isFinite(Number(obj.ld))&&Number(obj.ld)>0){
+return Number(obj.ld);
+}
+
+/* Search nested objects before using fallback price fields */
+for(const value of Object.values(obj)){
+if(value&&typeof value==="object"){
+const result=findPrice(value,depth+1);
+if(result!==null)return result;
+}
+}
+
+/* Fallback fields for other supported quote response formats */
+for(const key of ["last","lastPrice","last_price","price","close","c","p","bid"]){
+const value=obj[key];
+if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value))&&Number(value)>0){
+return Number(value);
+}
+}
+return null;
+}
+
 function aggregate(a){
 const m=new Map(),s=TF[timeframe].seconds;
 a.forEach(c=>{
@@ -383,7 +419,7 @@ removeOverlays();
 const fastN=Math.max(2,Number($("emaFast").value)||9);
 const slowN=Math.max(2,Number($("emaSlow").value)||21);
 if(layerState.ema){emaFastLine.setData(emaValues(a,fastN));emaSlowLine.setData(emaValues(a,slowN));}
-const p=pivots(a),events=analysisResult.events;
+const events=analysisResult.events;
 if(layerState.bos)events.filter(x=>x.type==="BOS").forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#36a6ff",shape:x.direction==="BULLISH"?"arrowUp":"arrowDown",text:"BOS "+x.direction}));
 if(layerState.choch)events.filter(x=>x.type==="CHoCH").forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#f5c451",shape:"circle",text:"CHoCH "+x.direction}));
 if(layerState.sweep)events.filter(x=>x.type==="SWEEP").forEach(x=>markers.push({time:x.time,position:x.direction==="SELL-SIDE"?"belowBar":"aboveBar",color:"#ff9f43",shape:"arrowDown",text:x.direction+" SWEEP"}));
@@ -464,7 +500,7 @@ function buildTrade(last,trend,bos,choch,z){
 let side="NO TRADE",entry=last.close,sl=null,reason="No confirmed structure break aligned with EMA trend.";
 const aligned=bos&&((trend==="BULLISH"&&bos.direction==="BULLISH")||(trend==="BEARISH"&&bos.direction==="BEARISH"));
 if(aligned){
-const relevant=z.filter(x=>x.type==="ORDER BLOCK"&&x.direction===trend&& !x.mitigated).at(-1);
+const relevant=z.filter(x=>x.type==="ORDER BLOCK"&&x.direction===trend&&!x.mitigated).at(-1);
 if(relevant){
 side=trend==="BULLISH"?"BUY":"SELL";
 sl=side==="BUY"?relevant.bottom:relevant.top;
