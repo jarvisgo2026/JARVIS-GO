@@ -1,249 +1,407 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS GO | AI Trading Terminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#e8f1ff;font-family:Arial,sans-serif}
+header{padding:18px;background:#0c1b30;border-bottom:1px solid #1b4260}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#49d9ff}
+.sub{font-size:11px;color:#91a9c2;margin-top:5px}
+main{max-width:1100px;margin:auto;padding:15px}
+h2{font-size:17px;color:#55dfff;margin:22px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.card{background:#102139;border:1px solid #1c3b59;border-radius:12px;padding:14px;margin-bottom:12px}
+.price{font-size:23px;font-weight:bold;margin:10px 0}
+.muted,.small{font-size:12px;color:#91a9c2;line-height:1.6}
+.green{color:#42e6a1}.red{color:#ff6378}.cyan{color:#55dfff}
+button,select,input{background:#0a1729;color:#e8f1ff;border:1px solid #31516f;border-radius:8px;padding:11px;font-size:13px}
+button{cursor:pointer;font-weight:bold}
+button.primary{background:#087da2;border:0;color:white;width:100%;padding:14px;margin-top:10px}
+button:active{opacity:.7}
+select,input{width:100%;margin-top:6px}
+label{font-size:12px;color:#a9bfd5}
+.chart{width:100%;height:420px;border:0;border-radius:10px;background:#0c1b30}
+.signal{border:1px solid #31516f;border-radius:12px;padding:16px;background:#102139;margin-bottom:12px}
+.signal strong{font-size:23px;display:block;margin:8px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.tile{background:#0a1729;border:1px solid #23415e;border-radius:9px;padding:12px;min-width:0}
+.tile b{display:block;font-size:11px;color:#55dfff;margin-bottom:8px}
+.tile span{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+hr{border:0;border-top:1px solid #25415c;margin:15px 0}
+.history-item{border-bottom:1px solid #25415c;padding:10px 0;font-size:12px;line-height:1.6}
+footer{text-align:center;color:#718aa4;padding:25px;font-size:11px}
+@media(max-width:480px){.chart{height:350px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">J.A.R.V.I.S GO</div>
+ <div class="sub">ADVANCED MARKET INTELLIGENCE TERMINAL</div>
+</header>
+
+<main>
+<h2>LIVE MARKET DATA</h2>
+<div class="grid">
+ <div class="card">
+  <div class="cyan">GOLD · XAUUSD</div>
+  <div class="price" id="goldPrice">Loading...</div>
+  <div id="goldChange" class="muted">--</div>
+  <div class="small">High: <span id="goldHigh">--</span></div>
+  <div class="small">Low: <span id="goldLow">--</span></div>
+  <div class="small" id="goldUpdated">Waiting...</div>
+  <div class="small red" id="goldError"></div>
+ </div>
+ <div class="card">
+  <div class="cyan">BITCOIN · BTCUSDT</div>
+  <div class="price" id="btcPrice">Loading...</div>
+  <div id="btcChange" class="muted">--</div>
+  <div class="small">High: <span id="btcHigh">--</span></div>
+  <div class="small">Low: <span id="btcLow">--</span></div>
+  <div class="small" id="btcUpdated">Waiting...</div>
+  <div class="small red" id="btcError"></div>
+ </div>
+</div>
+
+<h2>LIVE TRADING CHART</h2>
+<div class="card">
+ <div class="grid">
+  <button onclick="changeChart('OANDA:XAUUSD',this)" class="active">GOLD</button>
+  <button onclick="changeChart('BINANCE:BTCUSDT',this)">BTC</button>
+  <button onclick="changeChart('FX:EURUSD',this)">EURUSD</button>
+ </div>
+ <div style="margin-top:12px">
+  <iframe id="chartFrame" class="chart"
+   src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en&hide_top_toolbar=false&allow_symbol_change=true"
+   allowfullscreen></iframe>
+ </div>
+</div>
+
+<h2>JARVIS ADVANCED MARKET ANALYSIS</h2>
+<div class="card">
+ <label>SELECT MARKET</label>
+ <select id="aiMarket">
+  <option value="GOLD">GOLD · XAUUSD</option>
+  <option value="BTC">BITCOIN · BTCUSDT</option>
+ </select>
+ <label>ANALYSIS TIMEFRAME</label>
+ <select disabled><option>15 Minutes · Live candle data</option></select>
+ <button class="primary" onclick="runAnalysis()">RUN ADVANCED MARKET ANALYSIS</button>
+ <div class="small">Analysis uses 15-minute candle history from iTick.</div>
+</div>
+
+<div id="analysisResult" class="signal">
+ <div class="cyan">JARVIS MARKET BIAS</div>
+ <strong>WAITING FOR ANALYSIS</strong>
+ <div class="muted">Select a market and run analysis.</div>
+</div>
+<div id="candleAnalysis" class="card">
+ <div class="panel-title cyan">ADVANCED ANALYSIS MODULES</div>
+ <div class="muted">Run analysis to load SMC, ICT and Price Action results.</div>
+</div>
+
+<h2>MANUAL TRADE SETUP</h2>
+<div class="card">
+ <div class="row">
+  <div><label>ENTRY PRICE</label><input id="entryPrice" type="number" step="any" placeholder="Entry"></div>
+  <div><label>STOP LOSS</label><input id="stopPrice" type="number" step="any" placeholder="Stop loss"></div>
+  <div><label>TARGET 1</label><input id="target1" type="number" step="any" placeholder="TP1"></div>
+  <div><label>TARGET 2</label><input id="target2" type="number" step="any" placeholder="TP2"></div>
+  <div><label>TARGET 3</label><input id="target3" type="number" step="any" placeholder="TP3"></div>
+ </div>
+ <button class="primary" onclick="showSetup()">CALCULATE TRADE RISK / REWARD</button>
+ <div id="setupResult" class="small" style="margin-top:12px"></div>
+</div>
+
+<h2>RISK MANAGEMENT CALCULATOR</h2>
+<div class="card">
+ <div class="row">
+  <div><label>ACCOUNT BALANCE</label><input id="balance" type="number" placeholder="1000"></div>
+  <div><label>RISK PERCENT</label><input id="riskPercent" type="number" value="1" min="0.1" max="100" step="0.1"></div>
+  <div><label>ENTRY PRICE</label><input id="riskEntry" type="number" step="any"></div>
+  <div><label>STOP LOSS PRICE</label><input id="riskStop" type="number" step="any"></div>
+ </div>
+ <button class="primary" onclick="calculateRisk()">CALCULATE POSITION RISK</button>
+ <div id="riskResult" class="small" style="margin-top:12px"></div>
+</div>
+
+<h2>ANALYSIS HISTORY</h2>
+<div class="card" id="historyList">No analysis performed yet.</div>
+</main>
+<footer>JARVIS GO · MARKET ANALYSIS TERMINAL · DATA PROVIDED BY ITICK</footer>
+
 <script>
 const API_BASE="https://jarvis-go-api.yewaleashish8.workers.dev";
 let latestQuotes={GOLD:null,BTC:null};
+let analysisBusy=false;
 
 function fmt(v){
  const n=Number(v);
  return Number.isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"--";
 }
+function el(id){return document.getElementById(id)}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 async function getQuote(kind){
- const gold=kind==="GOLD";
- const prefix=gold?"gold":"btc";
+ const gold=kind==="GOLD",prefix=gold?"gold":"btc";
  try{
   const r=await fetch(API_BASE+(gold?"/api/forex/quote":"/api/crypto/quote"));
-  if(!r.ok)throw new Error("HTTP "+r.status);
+  if(!r.ok)throw Error("HTTP "+r.status);
   const p=await r.json();
-  if(!p.success||!p.data?.data)throw new Error("Invalid quote response");
+  if(!p.success||!p.data?.data)throw Error("Invalid quote response");
   const q=p.data.data;
   latestQuotes[kind]=q;
-  document.getElementById(prefix+"Price").textContent="$"+fmt(q.ld);
-  const change=Number(q.chp||0);
-  const el=document.getElementById(prefix+"Change");
-  el.textContent=(change>=0?"▲ +":"▼ ")+change.toFixed(2)+"%";
-  el.style.color=change>=0?"#42e6a1":"#ff6378";
-  document.getElementById(prefix+"High").textContent=fmt(q.h);
-  document.getElementById(prefix+"Low").textContent=fmt(q.l);
-  document.getElementById(prefix+"Updated").textContent="Updated: "+new Date().toLocaleTimeString();
-  document.getElementById(prefix+"Error").textContent="";
- }catch(e){
-  document.getElementById(prefix+"Error").textContent="Connection issue: "+e.message;
- }
+  el(prefix+"Price").textContent="$"+fmt(q.ld);
+  const ch=Number(q.chp||0);
+  el(prefix+"Change").textContent=(ch>=0?"▲ +":"▼ ")+ch.toFixed(2)+"%";
+  el(prefix+"Change").className=ch>=0?"green":"red";
+  el(prefix+"High").textContent=fmt(q.h);
+  el(prefix+"Low").textContent=fmt(q.l);
+  el(prefix+"Updated").textContent="Updated: "+new Date().toLocaleTimeString();
+  el(prefix+"Error").textContent="";
+ }catch(e){el(prefix+"Error").textContent="Connection issue: "+e.message}
 }
 
 function changeChart(symbol,button){
- document.querySelectorAll(".market-buttons button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- document.getElementById("chartFrame").src=
+ document.querySelectorAll("#chartFrame").forEach(x=>x.src=
  "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(symbol)+
- "&interval=15&theme=dark&style=1&locale=en&toolbar_bg=%230b1526&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true";
+ "&interval=15&theme=dark&style=1&locale=en&hide_top_toolbar=false&allow_symbol_change=true");
+ document.querySelectorAll(".grid button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
 }
 
-function updateAnalysisPrice(){
- const market=document.getElementById("aiMarket").value;
- const q=latestQuotes[market];
- if(q)document.getElementById("analysisResult").innerHTML=
- "<div class='panel-title'>CURRENT MARKET PRICE</div><strong>$"+fmt(q.ld)+"</strong>";
+function ema(data,period){
+ const k=2/(period+1);
+ let value=data[0];
+ for(let i=1;i<data.length;i++)value=data[i]*k+value*(1-k);
+ return value;
+}
+function atr(data,period=14){
+ const tr=[];
+ for(let i=1;i<data.length;i++){
+  const c=data[i],p=data[i-1];
+  tr.push(Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close)));
+ }
+ return tr.slice(-period).reduce((a,b)=>a+b,0)/Math.min(period,tr.length);
+}
+function candlePattern(c,p){
+ const body=Math.abs(c.close-c.open);
+ const range=c.high-c.low||0.000001;
+ const upper=c.high-Math.max(c.open,c.close);
+ const lower=Math.min(c.open,c.close)-c.low;
+ if(c.close>c.open&&p.close<p.open&&c.close>=p.open&&c.open<=p.close)return "Bullish Engulfing";
+ if(c.close<p.close&&c.close<p.open&&p.close>p.open&&c.open>=p.close)return "Bearish Engulfing";
+ if(lower>body*2&&upper<body)return "Bullish Pin Bar";
+ if(upper>body*2&&lower<body)return "Bearish Pin Bar";
+ if(c.high<p.high&&c.low>p.low)return "Inside Bar";
+ if(body/range<0.1)return "Doji";
+ return c.close>c.open?"Bullish Candle":c.close<p.open?"Bearish Candle":"Neutral Candle";
+}
+function makeTile(title,value){
+ return "<div class='tile'><b>"+esc(title)+"</b><span>"+esc(value)+"</span></div>";
 }
 
 async function runAnalysis(){
- const market=document.getElementById("aiMarket").value;
+ if(analysisBusy)return;
+ analysisBusy=true;
+ const market=el("aiMarket").value;
  const symbol=market==="GOLD"?"XAUUSD":"BTCUSDT";
  const endpoint=market==="GOLD"?"/api/forex/kline":"/api/crypto/kline";
- const panel=document.getElementById("analysisResult");
- let detail=document.getElementById("candleAnalysis");
-
- panel.className="signal neutral";
- panel.innerHTML="<strong>LOADING</strong><div class='muted'>Fetching 100 candles...</div>";
-
- if(!detail){
-  detail=document.createElement("div");
-  detail.id="candleAnalysis";
-  detail.className="card";
-  panel.insertAdjacentElement("afterend",detail);
- }
-
- detail.innerHTML="<div class='panel-title'>JARVIS TECHNICAL ENGINE</div><div class='muted'>Loading candle history...</div>";
+ const panel=el("analysisResult"),detail=el("candleAnalysis");
+ panel.className="signal";
+ panel.innerHTML="<strong>ANALYSING MARKET...</strong><div class='muted'>Loading 100 candles.</div>";
+ detail.innerHTML="<div class='cyan'>JARVIS TECHNICAL ENGINE</div><p class='muted'>Calculating market structure...</p>";
 
  try{
   const r=await fetch(API_BASE+endpoint+"?code="+symbol+"&kType=3&limit=100");
-  if(!r.ok)throw new Error("HTTP "+r.status);
+  if(!r.ok)throw Error("Candle API HTTP "+r.status);
   const p=await r.json();
-  if(!p.success||!Array.isArray(p.data?.data))throw new Error("Invalid candle response");
-
-  const candles=p.data.data.map(x=>({
+  if(!p.success||!Array.isArray(p.data?.data))throw Error("Invalid candle data");
+  const data=p.data.data.map(x=>({
    time:Number(x.t),open:Number(x.o),high:Number(x.h),
    low:Number(x.l),close:Number(x.c),volume:Number(x.v||0)
   })).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite))
     .sort((a,b)=>a.time-b.time);
+  if(data.length<40)throw Error("Not enough candles for analysis");
 
-  if(candles.length<40)throw new Error("Insufficient candle history");
-
-  const last=candles.at(-1);
-  const prev=candles.at(-2);
-  const recent=candles.slice(-20);
-  const older=candles.slice(-40,-20);
-
+  const last=data[data.length-1],prev=data[data.length-2];
+  const recent=data.slice(-20),older=data.slice(-40,-20);
   const oldHigh=Math.max(...older.map(x=>x.high));
   const oldLow=Math.min(...older.map(x=>x.low));
-  const recentHigh=Math.max(...recent.map(x=>x.high));
-  const recentLow=Math.min(...recent.map(x=>x.low));
-  const previousHigh=Math.max(...recent.slice(0,-1).map(x=>x.high));
-  const previousLow=Math.min(...recent.slice(0,-1).map(x=>x.low));
-  const midpoint=(recentHigh+recentLow)/2;
+  const swingHigh=Math.max(...recent.slice(0,-1).map(x=>x.high));
+  const swingLow=Math.min(...recent.slice(0,-1).map(x=>x.low));
+  const rangeHigh=Math.max(...recent.map(x=>x.high));
+  const rangeLow=Math.min(...recent.map(x=>x.low));
+  const midpoint=(rangeHigh+rangeLow)/2;
+  const volatility=atr(data);
+  const fastEMA=ema(data.slice(-30).map(x=>x.close),9);
+  const slowEMA=ema(data.slice(-50).map(x=>x.close),21);
 
-  let structure="RANGE";
-  let structureReason="Price remains inside the previous range.";
+  let structure="RANGE",structureReason="No confirmed range breakout.";
+  if(last.close>oldHigh){structure="BULLISH BOS";structureReason="Close above previous 20-candle swing range."}
+  else if(last.close<oldLow){structure="BEARISH BOS";structureReason="Close below previous 20-candle swing range."}
+  else if(prev.close>oldHigh&&last.close<oldHigh){structure="BEARISH CHoCH";structureReason="Price returned below previous swing high."}
+  else if(prev.close<oldLow&&last.close>oldLow){structure="BULLISH CHoCH";structureReason="Price returned above previous swing low."}
 
-  if(last.close>oldHigh){
-   structure="BULLISH BOS";
-   structureReason="Latest close broke above the previous range.";
-  }else if(last.close<oldLow){
-   structure="BEARISH BOS";
-   structureReason="Latest close broke below the previous range.";
-  }else if(prev.close>oldHigh&&last.close<oldHigh){
-   structure="BEARISH CHoCH";
-   structureReason="Price returned below the previous high.";
-  }else if(prev.close<oldLow&&last.close>oldLow){
-   structure="BULLISH CHoCH";
-   structureReason="Price returned above the previous low.";
+  let liquidity="No confirmed sweep";
+  let sweepSide="NONE";
+  if(last.high>swingHigh&&last.close<swingHigh){liquidity="Buy-side liquidity sweep";sweepSide="SELL"}
+  else if(last.low<swingLow&&last.close>swingLow){liquidity="Sell-side liquidity sweep";sweepSide="BUY"}
+
+  let fvg="No recent 3-candle FVG";
+  for(let i=data.length-1;i>=Math.max(2,data.length-20);i--){
+   const a=data[i-2],c=data[i];
+   if(c.low>a.high){fvg="Bullish FVG "+fmt(a.high)+" – "+fmt(c.low);break}
+   if(c.high<a.low){fvg="Bearish FVG "+fmt(c.high)+" – "+fmt(a.low);break}
   }
 
-  let liquidity="No clear recent liquidity sweep";
-  if(last.high>previousHigh&&last.close<previousHigh){
-   liquidity="Buy-side liquidity sweep detected";
-  }else if(last.low<previousLow&&last.close>previousLow){
-   liquidity="Sell-side liquidity sweep detected";
-  }
-
-  let fvg="No recent 3-candle FVG detected";
-  for(let i=candles.length-1;i>=candles.length-20&&i>=2;i--){
-   const a=candles[i-2],c=candles[i];
-   if(c.low>a.high){
-    fvg="Bullish FVG: "+fmt(a.high)+" - "+fmt(c.low);
-    break;
+  let orderBlock="No clear opposing candle before recent breakout";
+  for(let i=data.length-2;i>=Math.max(1,data.length-12);i--){
+   const c=data[i];
+   if(structure.includes("BULLISH")&&c.close<c.open){
+    orderBlock="Possible bullish OB: "+fmt(c.low)+" – "+fmt(c.high);break;
    }
-   if(c.high<a.low){
-    fvg="Bearish FVG: "+fmt(c.high)+" - "+fmt(a.low);
-    break;
+   if(structure.includes("BEARISH")&&c.close>c.open){
+    orderBlock="Possible bearish OB: "+fmt(c.low)+" – "+fmt(c.high);break;
    }
   }
 
-  const bullish=last.close>last.open;
-  let bias="WAIT",cls="neutral";
-  let reason="No decisive direction. Wait for confirmation.";
+  const pattern=candlePattern(last,prev);
+  const momentum=last.close>prev.close?"Bullish":last.close<prev.close?"Bearish":"Neutral";
+  const position=last.close>midpoint?"Premium":last.close<midpoint?"Discount":"Equilibrium";
 
-  if(structure.includes("BULLISH")||
-     (last.close>midpoint&&bullish)){
-   bias="BULLISH BIAS";
-   cls="up";
-   reason="Bullish structure or price positioning detected.";
-  }else if(structure.includes("BEARISH")||
-     (last.close<midpoint&&!bullish)){
-   bias="BEARISH BIAS";
-   cls="down";
-   reason="Bearish structure or price positioning detected.";
+  let bull=0,bear=0;
+  if(structure.includes("BULLISH"))bull+=3;
+  if(structure.includes("BEARISH"))bear+=3;
+  if(sweepSide==="BUY")bull+=2;
+  if(sweepSide==="SELL")bear+=2;
+  if(fastEMA>slowEMA)bull++;
+  if(fastEMA<slowEMA)bear++;
+  if(last.close>midpoint)bull++;
+  if(last.close<midpoint)bear++;
+  if(momentum==="Bullish")bull++;
+  if(momentum==="Bearish")bear++;
+  if(pattern.includes("Bullish"))bull++;
+  if(pattern.includes("Bearish"))bear++;
+
+  let bias="WAIT / NO TRADE",direction="WAIT",cls="";
+  if(bull>=4&&bull>bear+1){bias="BULLISH BIAS";direction="BUY";cls="green"}
+  else if(bear>=4&&bear>bull+1){bias="BEARISH BIAS";direction="SELL";cls="red"}
+
+  const score=Math.round(Math.max(bull,bear)/(bull+bear||1)*100);
+  const confidence=direction==="WAIT"?Math.min(score,50):Math.min(90,Math.round(45+Math.max(bull,bear)*5));
+  const riskBuffer=volatility*0.2;
+  let entry=last.close,stop=0,tp1=0,tp2=0,tp3=0,setup="No trade setup: wait for confirmation.";
+  if(direction==="BUY"){
+   stop=Math.min(swingLow,last.low)-riskBuffer;
+   const risk=entry-stop;
+   if(risk>0){tp1=entry+risk;tp2=entry+2*risk;tp3=entry+3*risk;setup="BUY setup (rule-based estimate)"}
+   else direction="WAIT";
+  }else if(direction==="SELL"){
+   stop=Math.max(swingHigh,last.high)+riskBuffer;
+   const risk=stop-entry;
+   if(risk>0){tp1=entry-risk;tp2=entry-2*risk;tp3=entry-3*risk;setup="SELL setup (rule-based estimate)"}
+   else direction="WAIT";
   }
 
-  const position=last.close>midpoint?"Premium half":
-   last.close<midpoint?"Discount half":"Range midpoint";
+  const utcHour=new Date().getUTCHours();
+  let kill="Outside approximate ICT windows";
+  if(utcHour>=7&&utcHour<10)kill="Approx. London Kill Zone";
+  if(utcHour>=12&&utcHour<15)kill="Approx. New York Kill Zone";
 
-  const momentum=last.close>prev.close?"Bullish":
-   last.close<prev.close?"Bearish":"Neutral";
-
-  panel.className="signal "+cls;
   panel.innerHTML=
-   "<div class='panel-title'>JARVIS CANDLE-BASED MARKET BIAS</div>"+
-   "<strong>"+bias+"</strong>"+
-   "<div class='muted'>"+market+" | 15 Minutes | "+candles.length+" candles"+
-   "<br>Latest close: $"+fmt(last.close)+
-   "<br>"+reason+"</div>";
+   "<div class='cyan'>JARVIS MARKET BIAS</div><strong class='"+cls+"'>"+bias+"</strong>"+
+   "<div class='muted'>"+market+" · 15 Minutes · "+data.length+" candles"+
+   "<br>Latest candle close: $"+fmt(last.close)+
+   "<br>Analysis confidence score: "+confidence+"% (heuristic, not probability)</div>";
+
+  const tiles=[
+   makeTile("SMC · MARKET STRUCTURE",structure+" — "+structureReason),
+   makeTile("SMC · LIQUIDITY",liquidity),
+   makeTile("SMC · ORDER BLOCK",orderBlock),
+   makeTile("SMC · FAIR VALUE GAP",fvg),
+   makeTile("ICT · PREMIUM / DISCOUNT",position+" · Midpoint "+fmt(midpoint)),
+   makeTile("ICT · KILL ZONE",kill+" · approximate UTC session window"),
+   makeTile("PRICE ACTION",pattern),
+   makeTile("EMA TREND","EMA 9: "+fmt(fastEMA)+" · EMA 21: "+fmt(slowEMA)),
+   makeTile("SUPPORT / RESISTANCE","Support: "+fmt(rangeLow)+" · Resistance: "+fmt(rangeHigh)),
+   makeTile("ATR VOLATILITY","14-period ATR: "+fmt(volatility))
+  ];
+
+  let tradeHTML="";
+  if(direction!=="WAIT"){
+   tradeHTML=
+   "<div class='tile' style='margin-top:12px'><b>TRADE SETUP · "+direction+"</b>"+
+   "<span>Entry: "+fmt(entry)+"<br>Stop Loss: "+fmt(stop)+
+   "<br>Target 1: "+fmt(tp1)+" (1:1)<br>Target 2: "+fmt(tp2)+
+   " (1:2)<br>Target 3: "+fmt(tp3)+" (1:3)</span></div>";
+  }else{
+   tradeHTML="<div class='tile' style='margin-top:12px'><b>TRADE SETUP</b><span>"+setup+"</span></div>";
+  }
 
   detail.innerHTML=
-   "<div class='panel-title'>JARVIS TECHNICAL ANALYSIS</div>"+
-   "<div class='tiles'>"+
-   "<div class='tile'><b>MARKET STRUCTURE</b><span>"+structure+"<br>"+structureReason+"</span></div>"+
-   "<div class='tile'><b>LIQUIDITY</b><span>"+liquidity+"</span></div>"+
-   "<div class='tile'><b>FAIR VALUE GAP</b><span>"+fvg+"</span></div>"+
-   "<div class='tile'><b>PRICE ACTION</b><span>"+momentum+" candle</span></div>"+
-   "<div class='tile'><b>RANGE POSITION</b><span>"+position+"<br>Midpoint: "+fmt(midpoint)+"</span></div>"+
-   "<div class='tile'><b>SUPPORT / RESISTANCE</b><span>Resistance: "+fmt(recentHigh)+"<br>Support: "+fmt(recentLow)+"</span></div>"+
-   "</div>"+
-   "<div class='small'>Provider: iTick | Last candle: "+new Date(last.time).toLocaleString()+
-   "<br>Rule-based technical estimates. Not guaranteed trade signals. Multi-timeframe, order-block and kill-zone confirmation are not yet implemented.</div>";
+   "<div class='cyan' style='margin-bottom:12px'>JARVIS ADVANCED TECHNICAL ANALYSIS</div>"+
+   "<div class='tiles'>"+tiles.join("")+"</div>"+tradeHTML+
+   "<hr><div class='small'>Source: iTick · Last candle: "+new Date(last.time).toLocaleString()+
+   "<br>SMC/ICT labels are simplified candle-based estimates, not verified institutional order flow. Order blocks and kill zones are approximate. Confidence is a heuristic score, not a statistical win probability. Targets are illustrative, not guaranteed signals.</div>";
 
   saveHistory(market,"15 Minutes",bias,last.close,Number(latestQuotes[market]?.chp||0));
-
  }catch(e){
-  panel.className="signal neutral";
-  panel.innerHTML="<strong>DATA ERROR</strong><div class='muted'>"+e.message+"</div>";
-  detail.innerHTML="<div class='panel-title'>TECHNICAL ENGINE</div><div class='error'>"+e.message+"</div>";
- }
+  panel.innerHTML="<strong class='red'>ANALYSIS ERROR</strong><div class='muted'>"+esc(e.message)+"</div>";
+  detail.innerHTML="<div class='red'>Technical analysis could not be completed: "+esc(e.message)+"</div>";
+ }finally{analysisBusy=false}
 }
 
 function showSetup(){
- const entry=Number(document.getElementById("entryPrice").value);
- const stop=Number(document.getElementById("stopPrice").value);
- const targets=[1,2,3].map(i=>Number(document.getElementById("target"+i).value));
- const out=document.getElementById("setupResult");
- if(!entry||!stop||entry===stop){
-  out.textContent="Enter valid entry and stop loss.";
-  return;
+ const entry=Number(el("entryPrice").value),stop=Number(el("stopPrice").value);
+ const targets=[1,2,3].map(i=>Number(el("target"+i).value));
+ const out=el("setupResult");
+ if(!Number.isFinite(entry)||!Number.isFinite(stop)||entry<=0||stop<=0||entry===stop){
+  out.textContent="Enter valid entry and stop loss.";return;
  }
  const risk=Math.abs(entry-stop);
  let html="Risk distance: "+fmt(risk);
- targets.forEach((t,i)=>{
-  if(t)html+="<br>Target "+(i+1)+" R:R: "+(Math.abs(t-entry)/risk).toFixed(2)+":1";
- });
+ targets.forEach((t,i)=>{if(t>0)html+="<br>Target "+(i+1)+" R:R: "+(Math.abs(t-entry)/risk).toFixed(2)+":1"});
  out.innerHTML=html;
 }
-
 function calculateRisk(){
- const balance=Number(document.getElementById("balance").value);
- const pct=Number(document.getElementById("riskPercent").value);
- const entry=Number(document.getElementById("riskEntry").value);
- const stop=Number(document.getElementById("riskStop").value);
- const out=document.getElementById("riskResult");
- if(balance<=0||pct<=0||pct>100||!entry||!stop||entry===stop){
-  out.textContent="Enter valid balance, risk, entry and stop.";
-  return;
+ const balance=Number(el("balance").value),pct=Number(el("riskPercent").value);
+ const entry=Number(el("riskEntry").value),stop=Number(el("riskStop").value);
+ const out=el("riskResult");
+ if(balance<=0||pct<=0||pct>100||entry<=0||stop<=0||entry===stop){
+  out.textContent="Enter valid balance, risk, entry and stop.";return;
  }
- const amount=balance*pct/100;
- const distance=Math.abs(entry-stop);
+ const amount=balance*pct/100,distance=Math.abs(entry-stop);
  out.innerHTML="Maximum planned risk: "+fmt(amount)+
  "<br>Entry to SL distance: "+fmt(distance)+
  "<br>Basic position units: "+(amount/distance).toFixed(4);
 }
-
 function saveHistory(market,timeframe,bias,price,change){
- let history=[];
- try{history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");}catch(e){}
- history.unshift({market,timeframe,bias,price,change,time:new Date().toLocaleString()});
- history=history.slice(0,20);
- try{localStorage.setItem("jarvisHistory",JSON.stringify(history));}catch(e){}
+ let h=[];
+ try{h=JSON.parse(localStorage.getItem("jarvisHistory")||"[]")}catch(e){}
+ h.unshift({market,timeframe,bias,price,change,time:new Date().toLocaleString()});
+ h=h.slice(0,20);
+ try{localStorage.setItem("jarvisHistory",JSON.stringify(h))}catch(e){}
  renderHistory();
 }
-
 function renderHistory(){
- let history=[];
- try{history=JSON.parse(localStorage.getItem("jarvisHistory")||"[]");}catch(e){}
- const box=document.getElementById("historyList");
- if(!box)return;
- if(!history.length){
-  box.textContent="No analysis performed yet.";
-  return;
- }
- box.innerHTML=history.map(x=>
-  "<div class='history-item'><b>"+x.market+"</b> · "+x.timeframe+
-  "<br>"+x.bias+" · $"+fmt(x.price)+" · "+Number(x.change).toFixed(2)+"%"+
-  "<br>"+x.time+"</div>"
- ).join("");
+ let h=[];
+ try{h=JSON.parse(localStorage.getItem("jarvisHistory")||"[]")}catch(e){}
+ const box=el("historyList");
+ if(!h.length){box.textContent="No analysis performed yet.";return}
+ box.innerHTML=h.map(x=>"<div class='history-item'><b>"+esc(x.market)+"</b> · "+esc(x.timeframe)+
+ "<br>"+esc(x.bias)+" · $"+fmt(x.price)+" · "+Number(x.change||0).toFixed(2)+"%"+
+ "<br>"+esc(x.time)+"</div>").join("");
 }
-
 getQuote("GOLD");
 getQuote("BTC");
 setInterval(()=>getQuote("GOLD"),5000);
 setInterval(()=>getQuote("BTC"),5000);
 renderHistory();
 </script>
+</body>
+</html>
