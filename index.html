@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b13">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a12">
 <title>JARVIS GO | AI Trading Terminal</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,san
 header{padding:14px 20px;background:#091220;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .brand{font-size:22px;font-weight:900;letter-spacing:2px}
 .brand span{color:var(--blue)}
-.status-pill{border:1px solid rgba(31,211,152,.55);background:rgba(31,211,152,.08);color:var(--green);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700}
+.status-pill{border:1px solid rgba(31,211,152,.65);background:rgba(31,211,152,.1);color:var(--green);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700}
 main{max-width:1480px;margin:auto;padding:14px}
 h2{font-size:13px;letter-spacing:1.2px;color:#b8cae0;margin:22px 0 10px;text-transform:uppercase}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
@@ -23,36 +23,58 @@ h2{font-size:13px;letter-spacing:1.2px;color:#b8cae0;margin:22px 0 10px;text-tra
 .muted{color:var(--muted);font-size:11px;line-height:1.6}
 .green{color:var(--green)!important}.red{color:var(--red)!important}.gold{color:var(--gold)!important}.blue{color:var(--blue)!important}
 .controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-button{background:#152337;color:var(--text);border:1px solid #2d4360;padding:9px 13px;border-radius:8px;font-weight:700;font-size:10px;letter-spacing:.4px;cursor:pointer;transition:.15s}
+button{background:#152337;color:var(--text);border:1px solid #2d4360;padding:9px 13px;border-radius:8px;font-weight:700;font-size:10px;letter-spacing:.4px;cursor:pointer;transition:.15s;touch-action:manipulation}
 button:hover{border-color:#4b6f9c}
 button.active{background:#0b78c7;border-color:var(--blue);color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#0b78c7;border-color:var(--blue)}
 .full{width:100%;padding:13px}
 
-/* Fullscreen stage (native + CSS fallback) */
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+/* Fullscreen JARVIS Chart AI stage */
+.stage{background:#070d18;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;background:#091220;border:1px solid var(--line);border-radius:9px}
+.stage-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.stage-meta .tag{padding:3px 8px;border-radius:6px;background:#122034;border:1px solid #29405e;font-weight:700}
+.stage-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.terminal-grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:10px;align-items:stretch;min-height:0}
+.chartbox{height:560px;position:relative;background:#060b14;border:1px solid var(--line);border-radius:9px;overflow:hidden;touch-action:none}
+#chart{width:100%;height:100%}
+#overlayCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.report-panel{background:#08101c;border:1px solid var(--line);border-radius:9px;padding:13px;display:flex;flex-direction:column;gap:8px;max-height:560px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.report-title{font-size:13px;font-weight:900;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:7px;letter-spacing:.5px}
+.report-item{border-bottom:1px dashed #1a2a40;padding-bottom:6px;font-size:11px;line-height:1.42}
+.report-item:last-child{border-bottom:none}
+.report-k{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:.6px;display:block;margin-bottom:2px}
+
 .stage.is-fullscreen,
-.stage:fullscreen{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;background:#060a12;display:flex;flex-direction:column;overflow:auto}
+.stage:fullscreen{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;border:none;background:#050911;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:auto}
 .stage.is-fullscreen .terminal-grid,
 .stage:fullscreen .terminal-grid{flex:1;min-height:0}
 .stage.is-fullscreen .chartbox,
-.stage:fullscreen .chartbox{height:100%;min-height:420px}
+.stage:fullscreen .chartbox{height:100%;min-height:280px}
 .stage.is-fullscreen .report-panel,
 .stage:fullscreen .report-panel{max-height:none}
 
-.terminal-grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:12px;align-items:stretch}
-.chartbox{height:560px;position:relative;background:#070d18;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#chart{width:100%;height:100%}
-#overlayCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.report-panel{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px;max-height:560px;overflow-y:auto}
-.report-title{font-size:13px;font-weight:900;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px;letter-spacing:.5px}
-.report-item{border-bottom:1px dashed #1a2a40;padding-bottom:7px;font-size:11px;line-height:1.45}
-.report-item:last-child{border-bottom:none}
-.report-k{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:.7px;display:block;margin-bottom:2px}
+@media(max-width:980px){
+  .terminal-grid{grid-template-columns:1fr}
+  .report-panel{max-height:290px}
+  .stage.is-fullscreen .terminal-grid,
+  .stage:fullscreen .terminal-grid{grid-template-columns:minmax(0,1fr) 260px}
+  .stage.is-fullscreen .report-panel,
+  .stage:fullscreen .report-panel{max-height:100%}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .stage.is-fullscreen .terminal-grid,
+  .stage:fullscreen .terminal-grid{grid-template-columns:minmax(0,1fr) 245px}
+  .stage.is-fullscreen .stage-top,
+  .stage:fullscreen .stage-top{padding:4px 8px}
+  .stage.is-fullscreen .legend,
+  .stage:fullscreen .legend{margin-top:0;padding-top:6px}
+}
+@media(max-width:650px){main{padding:8px}.chartbox{height:410px}.brand{font-size:19px}.two{grid-template-columns:1fr}}
 
-.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
-.charttools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.charttools{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 input,select,textarea{width:100%;background:#070f1b;color:var(--text);border:1px solid #2c3e58;border-radius:8px;padding:10px;font-size:13px}
 label{display:block;color:var(--muted);font-size:11px;margin:9px 0 5px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -63,17 +85,15 @@ th{color:var(--muted)}
 #message{font-size:12px;color:var(--gold);padding:8px 0}
 .stat{font-size:12px;line-height:1.9}
 footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 10px;background:#091220;border:1px solid var(--line);border-radius:9px}
 .legend span{font-size:10px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .sw-box{width:12px;height:10px;border-radius:2px;display:inline-block}
 .sw-line{width:15px;height:0;border-top:2px dashed #38a5ff;display:inline-block}
-@media(max-width:980px){.terminal-grid{grid-template-columns:1fr}.report-panel{max-height:none}}
-@media(max-width:650px){main{padding:8px}.chartbox{height:420px}.brand{font-size:19px}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">JARVIS <span>GO</span> <small style="font-size:10px;color:#889db8">AI TRADING TERMINAL</small></div>
+  <div class="brand">JARVIS <span>GO</span> <small style="font-size:10px;color:#889db8">SMC · ICT · SMART MONEY ANALYSIS</small></div>
   <div class="status-pill" id="analysisBadge">Analysis: Ready</div>
 </header>
 <main>
@@ -108,12 +128,17 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
   <div id="message">Connecting to JARVIS API...</div>
 </div>
 
-<h2>02 — TRADINGVIEW-STYLE PRICE ACTION CHART</h2>
+<h2>02 — JARVIS CHART AI LIVE VIEW</h2>
 <div class="stage" id="chartStage">
-  <div class="charthead">
-    <div><b id="chartTitle">GOLD · M5</b><div class="muted">LIVE CANDLES · EXACT PRICE SCALE · SMC / ICT ZONES · EQH/EQL · TRENDLINE</div></div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <div class="gold" id="countdown">CANDLE CLOSE --:--</div>
+  <div class="stage-top">
+    <div class="stage-meta">
+      <b id="chartTitle" style="font-size:14px">JARVIS CHART AI</b>
+      <span class="tag" id="symbolTag">Symbol: XAUUSD</span>
+      <span class="tag" id="tfTag">Timeframe: M5</span>
+      <span class="status-pill" id="stageBadge">Analysis: Pending</span>
+    </div>
+    <div class="stage-actions">
+      <span class="gold" id="countdown" style="font-size:11px;font-weight:700">CLOSE --:--</span>
       <button id="fullscreenBtn" class="primary">FULL SCREEN</button>
     </div>
   </div>
@@ -133,6 +158,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
       <div class="report-item"><span class="report-k">FAIR VALUE GAPS</span>--</div>
       <div class="report-item"><span class="report-k">LIQUIDITY</span>--</div>
       <div class="report-item"><span class="report-k">SUPPORT / RESISTANCE</span>--</div>
+      <div class="report-item"><span class="report-k">BULLISH / BEARISH SCENARIO</span>--</div>
       <div class="report-item"><span class="report-k">TRADE SETUP</span>--</div>
       <div class="report-item"><span class="report-k">RISK MANAGEMENT</span>--</div>
       <div class="report-item"><span class="report-k">CONFIDENCE</span>--</div>
@@ -147,18 +173,18 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
   </div>
 
   <div class="legend">
-    <span><i class="sw-box" style="background:rgba(31,211,152,.55)"></i>Bullish OB / Support</span>
-    <span><i class="sw-box" style="background:rgba(255,79,103,.55)"></i>Bearish OB / FVG</span>
-    <span><i class="sw-box" style="background:rgba(167,139,250,.55)"></i>Bullish FVG</span>
-    <span><i class="sw-box" style="background:rgba(244,196,78,.55)"></i>Resistance / Discount</span>
+    <span><i class="sw-box" style="background:rgba(31,211,152,.6)"></i>Support / OB Bullish</span>
+    <span><i class="sw-box" style="background:rgba(244,196,78,.6)"></i>Resistance / Discount</span>
+    <span><i class="sw-box" style="background:rgba(167,139,250,.6)"></i>Liquidity / FVG Bullish</span>
+    <span><i class="sw-box" style="background:rgba(255,79,103,.6)"></i>OB Bearish / FVG Bearish</span>
     <span><i class="sw-line" style="border-color:#38a5ff"></i>BOS</span>
     <span><i class="sw-line" style="border-color:#1fd398"></i>CHoCH</span>
-    <span><i class="sw-line" style="border-color:#e2ecff"></i>Trendline / EQH-EQL</span>
+    <span><i class="sw-line" style="border-color:#eaf2ff"></i>Trendline / EQH-EQL</span>
   </div>
 
-  <div class="card" style="margin-top:13px">
-    <div class="charthead"><b>CHART VISIBILITY</b><span class="muted">Individual layer controls</span></div>
-    <div class="controls" id="layerControls">
+  <div class="card" style="margin:0">
+    <div class="charthead" style="margin-bottom:6px"><b>CHART VISIBILITY</b><span class="muted">Individual layer controls</span></div>
+    <div class="controls" id="layerControls" style="margin-bottom:0">
       <button class="active" data-layer="bos">BOS</button>
       <button class="active" data-layer="choch">CHoCH</button>
       <button class="active" data-layer="sweep">LIQUIDITY SWEEP</button>
@@ -168,7 +194,6 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
       <button class="active" data-layer="sr">S/R & TRENDLINE</button>
       <button class="active" data-layer="ema">EMA LINES</button>
     </div>
-    <div class="muted">Blue button = visible. Dark button = hidden. Markings are calculated from live candle data.</div>
   </div>
 </div>
 
@@ -326,27 +351,22 @@ const ctx=overlayCanvas.getContext("2d");
 
 const chart=LightweightCharts.createChart(chartEl,{
   width:chartBox.clientWidth||800,height:chartBox.clientHeight||560,
-  layout:{background:{color:"#070d18"},textColor:"#9fb3cc",fontSize:11,fontFamily:"Inter,Arial,sans-serif"},
+  layout:{background:{color:"#060b14"},textColor:"#9fb3cc",fontSize:11,fontFamily:"Inter,Arial,sans-serif"},
   grid:{vertLines:{color:"rgba(34,53,76,.35)"},horzLines:{color:"rgba(34,53,76,.35)"}},
-  rightPriceScale:{
-    borderColor:"#2b3e58",
-    scaleMargins:{top:.08,bottom:.08},
-    mode:LightweightCharts.PriceScaleMode.Normal,
-    entireTextOnly:false
-  },
+  rightPriceScale:{borderColor:"#2b3e58",scaleMargins:{top:.08,bottom:.08},mode:LightweightCharts.PriceScaleMode.Normal},
   timeScale:{borderColor:"#2b3e58",timeVisible:true,secondsVisible:false,rightOffset:12,barSpacing:9},
   crosshair:{
     mode:LightweightCharts.CrosshairMode.Normal,
     vertLine:{color:"#8fa4c0",style:2,labelBackgroundColor:"#152337"},
     horzLine:{color:"#8fa4c0",style:2,labelBackgroundColor:"#152337"}
   },
-  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true},
-  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},
+  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true,axisDoubleClickReset:true}
 });
 const series=chart.addCandlestickSeries({
-  upColor:"#26a69a",downColor:"#ef5350",
-  borderUpColor:"#26a69a",borderDownColor:"#ef5350",
-  wickUpColor:"#26a69a",wickDownColor:"#ef5350",
+  upColor:"#1fd398",downColor:"#ff4f67",
+  borderUpColor:"#1fd398",borderDownColor:"#ff4f67",
+  wickUpColor:"#1fd398",wickDownColor:"#ff4f67",
   priceFormat:{type:"price",precision:MARKETS[market].precision,minMove:MARKETS[market].minMove}
 });
 const emaFastLine=chart.addLineSeries({color:"#f4c44e",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
@@ -382,7 +402,7 @@ function drawZoneBox(x1,x2,y1,y2,fill,stroke,badge,alpha=1){
   const top=Math.min(y1,y2),height=Math.max(8,Math.abs(y2-y1));
   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=fill;ctx.fillRect(left,top,width,height);
   ctx.strokeStyle=stroke;ctx.lineWidth=1.25;ctx.strokeRect(left,top,width,height);
-  if(badge)drawTag(left+6,top+4,badge,"rgba(7,13,24,.88)",stroke);
+  if(badge)drawTag(left+6,top+4,badge,"rgba(7,13,24,.9)",stroke);
   ctx.restore();
 }
 
@@ -397,18 +417,18 @@ function renderCanvasOverlays(){
   if(layerState.sr&&analysisResult.dealingRange){
     const {lo,hi,mid}=analysisResult.dealingRange;
     const yLo=series.priceToCoordinate(lo),yMid=series.priceToCoordinate(mid),yHi=series.priceToCoordinate(hi);
-    if(yLo!=null&&yMid!=null)drawZoneBox(36,endX,yMid,yLo,"rgba(38,166,154,.07)","rgba(38,166,154,.35)","Discount Zone",0.95);
+    if(yLo!=null&&yMid!=null)drawZoneBox(36,endX,yMid,yLo,"rgba(31,211,152,.07)","rgba(31,211,152,.35)","Discount Zone",0.95);
     if(yHi!=null){
-      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle="rgba(244,196,78,.85)";ctx.lineWidth=1.4;
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle="rgba(244,196,78,.88)";ctx.lineWidth=1.4;
       ctx.beginPath();ctx.moveTo(36,yHi);ctx.lineTo(endX,yHi);ctx.stroke();ctx.restore();
-      drawTag(endX-86,yHi-22,"Resistance","rgba(244,196,78,.18)","#f4c44e");
+      drawTag(endX-86,yHi-22,"Resistance","rgba(244,196,78,.2)","#f4c44e");
     }
     if(analysisResult.trendline&&analysisResult.trendline.length===2){
       const [p1,p2]=analysisResult.trendline;
       const x1=ts.timeToCoordinate(p1.time),y1=series.priceToCoordinate(p1.price);
       const x2=ts.timeToCoordinate(p2.time),y2=series.priceToCoordinate(p2.price);
       if(x1!=null&&y1!=null&&x2!=null&&y2!=null){
-        ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle="rgba(234,242,255,.85)";ctx.lineWidth=1.5;
+        ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle="rgba(234,242,255,.88)";ctx.lineWidth=1.5;
         ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
       }
     }
@@ -418,7 +438,7 @@ function renderCanvasOverlays(){
       const x1=ts.timeToCoordinate(z.time),y1=series.priceToCoordinate(z.top),y2=series.priceToCoordinate(z.bottom);
       if(x1==null||y1==null||y2==null)return;
       const bull=z.direction==="BULLISH";
-      drawZoneBox(x1,endX,y1,y2,bull?"rgba(167,139,250,.15)":"rgba(239,83,80,.15)",bull?"#a78bfa":"#ef5350",bull?"FVG Bullish":"FVG Bearish",z.mitigated?0.45:0.95);
+      drawZoneBox(x1,endX,y1,y2,bull?"rgba(167,139,250,.16)":"rgba(255,79,103,.16)",bull?"#a78bfa":"#ff4f67",bull?"FVG (Bullish)":"FVG (Bearish)",z.mitigated?0.45:0.95);
     });
   }
   if(layerState.ob){
@@ -426,7 +446,7 @@ function renderCanvasOverlays(){
       const x1=ts.timeToCoordinate(z.time),y1=series.priceToCoordinate(z.top),y2=series.priceToCoordinate(z.bottom);
       if(x1==null||y1==null||y2==null)return;
       const bull=z.direction==="BULLISH";
-      drawZoneBox(x1,endX,y1,y2,bull?"rgba(38,166,154,.18)":"rgba(239,83,80,.19)",bull?"#26a69a":"#ef5350",bull?"Bullish OB":"Bearish OB",z.mitigated?0.45:0.98);
+      drawZoneBox(x1,endX,y1,y2,bull?"rgba(31,211,152,.19)":"rgba(255,79,103,.2)",bull?"#1fd398":"#ff4f67",bull?"Bullish Order Block":"Bearish Order Block",z.mitigated?0.45:0.98);
     });
   }
   if(layerState.eq&&analysisResult.eqLevels){
@@ -435,9 +455,9 @@ function renderCanvasOverlays(){
       if(x1==null||x2==null||y==null)return;
       ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle="#38a5ff";ctx.lineWidth=1.4;
       ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
-      [x1,x2].forEach(cx=>{ctx.beginPath();ctx.arc(cx,y,4,0,Math.PI*2);ctx.fillStyle="#070d18";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#eaf2ff";ctx.stroke();});
+      [x1,x2].forEach(cx=>{ctx.beginPath();ctx.arc(cx,y,4,0,Math.PI*2);ctx.fillStyle="#060b14";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#eaf2ff";ctx.stroke();});
       ctx.restore();
-      drawTag(Math.min(x1,x2),y-23,eq.label,"rgba(56,165,255,.18)","#38a5ff");
+      drawTag(Math.min(x1,x2),y-23,eq.label,"rgba(56,165,255,.2)","#38a5ff");
     });
   }
 }
@@ -449,35 +469,62 @@ function resizeStageChart(){
   chart.applyOptions({width:chartBox.clientWidth||800,height:chartBox.clientHeight||560});
   renderCanvasOverlays();
 }
+if(typeof ResizeObserver!=="undefined"){
+  new ResizeObserver(resizeStageChart).observe(chartBox);
+}
 
 function isStageFullscreen(){
   return document.fullscreenElement===stageEl||stageEl.classList.contains("is-fullscreen");
 }
+async function lockLandscapeIfSupported(){
+  try{
+    if(screen.orientation&&typeof screen.orientation.lock==="function"){
+      await screen.orientation.lock("landscape");
+    }
+  }catch(_){}
+}
+function unlockOrientationIfSupported(){
+  try{
+    if(screen.orientation&&typeof screen.orientation.unlock==="function"){
+      screen.orientation.unlock();
+    }
+  }catch(_){}
+}
 async function toggleFullscreen(){
   try{
-    if(document.fullscreenElement===stageEl){
-      await document.exitFullscreen();
-    }else if(stageEl.requestFullscreen&&!stageEl.classList.contains("is-fullscreen")){
+    if(isStageFullscreen()){
+      if(document.fullscreenElement===stageEl)await document.exitFullscreen();
+      stageEl.classList.remove("is-fullscreen");
+      unlockOrientationIfSupported();
+    }else if(stageEl.requestFullscreen){
       await stageEl.requestFullscreen();
+      await lockLandscapeIfSupported();
     }else{
-      stageEl.classList.toggle("is-fullscreen");
+      stageEl.classList.add("is-fullscreen");
+      await lockLandscapeIfSupported();
     }
   }catch(_){
     stageEl.classList.toggle("is-fullscreen");
   }
   $("fullscreenBtn").textContent=isStageFullscreen()?"EXIT FULL SCREEN":"FULL SCREEN";
-  setTimeout(resizeStageChart,60);
+  setTimeout(resizeStageChart,80);
 }
 document.addEventListener("fullscreenchange",()=>{
+  if(!document.fullscreenElement){
+    stageEl.classList.remove("is-fullscreen");
+    unlockOrientationIfSupported();
+  }
   $("fullscreenBtn").textContent=isStageFullscreen()?"EXIT FULL SCREEN":"FULL SCREEN";
-  setTimeout(resizeStageChart,60);
+  setTimeout(resizeStageChart,80);
 });
 
 function updateSelection(){
   document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===market));
   document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b.dataset.tf===timeframe));
   $("marketName").textContent=MARKETS[market].code;
-  $("chartTitle").textContent=MARKETS[market].code+" · "+timeframe;
+  $("symbolTag").textContent="Symbol: "+MARKETS[market].code;
+  $("tfTag").textContent="Timeframe: "+timeframe;
+  $("chartTitle").textContent="JARVIS CHART AI · "+MARKETS[market].code;
   $("shotMarket").value=market;$("shotTF").value=timeframe;
   applyMarketPriceFormat();
 }
@@ -489,6 +536,7 @@ function removeOverlays(){
 function clearAnalysis(){
   analysisResult=null;zones=[];removeOverlays();
   $("analysisBadge").textContent="Analysis: Pending";
+  $("stageBadge").textContent="Analysis: Pending";
   $("analysisText").textContent="Select RUN MARKET ANALYSIS after candle data loads.";
   $("zones").innerHTML='<tr><td colspan="5">Waiting for analysis</td></tr>';
   $("tradeReason").textContent="Analysis required.";
@@ -582,7 +630,7 @@ function renderLayers(a){
   else{emaFastLine.setData([]);emaSlowLine.setData([]);}
   const events=analysisResult.events;
   if(layerState.bos)events.filter(x=>x.type==="BOS").slice(-5).forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#38a5ff",shape:x.direction==="BULLISH"?"arrowUp":"arrowDown",text:"BOS"}));
-  if(layerState.choch)events.filter(x=>x.type==="CHoCH").slice(-4).forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#26a69a",shape:"circle",text:"CHoCH"}));
+  if(layerState.choch)events.filter(x=>x.type==="CHoCH").slice(-4).forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#1fd398",shape:"circle",text:"CHoCH"}));
   if(layerState.sweep)events.filter(x=>x.type==="SWEEP").slice(-3).forEach(x=>markers.push({time:x.time,position:x.direction==="SELL-SIDE"?"belowBar":"aboveBar",color:"#a78bfa",shape:"arrowDown",text:"SWEEP"}));
   markers.sort((x,y)=>x.time-y.time);series.setMarkers(markers);
   renderCanvasOverlays();
@@ -600,11 +648,12 @@ function updateReportPanel(d){
     <div class="report-item"><span class="report-k">ICT ANALYSIS</span>${d.pd} · Range ${fmt(d.lo)} – ${fmt(d.hi)}</div>
     <div class="report-item"><span class="report-k">ORDER BLOCKS</span>Bullish: ${d.bullOB?`${fmt(d.bullOB.bottom)}–${fmt(d.bullOB.top)}`:"None"} · Bearish: ${d.bearOB?`${fmt(d.bearOB.bottom)}–${fmt(d.bearOB.top)}`:"None"}</div>
     <div class="report-item"><span class="report-k">FAIR VALUE GAPS</span>Bullish: ${d.bullFVG?`${fmt(d.bullFVG.bottom)}–${fmt(d.bullFVG.top)}`:"None"} · Bearish: ${d.bearFVG?`${fmt(d.bearFVG.bottom)}–${fmt(d.bearFVG.top)}`:"None"}</div>
-    <div class="report-item"><span class="report-k">LIQUIDITY & CHOCH</span>${d.sweep} · CHoCH: ${d.choch?d.choch.direction:"None"}</div>
+    <div class="report-item"><span class="report-k">LIQUIDITY</span>${d.sweep} · CHoCH: ${d.choch?d.choch.direction:"None"}</div>
     <div class="report-item"><span class="report-k">SUPPORT / RESISTANCE</span>Support ${fmt(d.lo)} · Resistance ${fmt(d.hi)}</div>
+    <div class="report-item"><span class="report-k">BULLISH / BEARISH SCENARIO</span>Bounce from discount toward ${fmt(d.hi)} / Break below ${fmt(d.lo)}.</div>
     <div class="report-item"><span class="report-k">TRADE SETUP</span>${d.trade.side} · Entry ${d.trade.entry} · SL ${d.trade.sl} · TP ${d.trade.tp}</div>
     <div class="report-item"><span class="report-k">RISK MANAGEMENT</span>R:R 1:3 target · Risk ≤ 1%</div>
-    <div class="report-item"><span class="report-k">CONFIDENCE</span><span class="green">${d.confidence}</span> (Algorithmic estimate)</div>`;
+    <div class="report-item"><span class="report-k">CONFIDENCE</span><span class="green">${d.confidence}</span> (Visible structures only)</div>`;
 }
 function runAnalysis(){
   const a=candles;
@@ -651,6 +700,7 @@ function runAnalysis(){
 
   analysisResult={events,trend,bos,choch,sweep,structure,fast,slow,dealingRange:{lo,hi,mid},eqLevels,trendline};
   $("analysisBadge").textContent="Analysis: Complete ✓";
+  $("stageBadge").textContent="Analysis: Complete ✓";
   $("analysisCards").innerHTML=`
     <div class="tile">MARKET TREND<b class="${trend==="BULLISH"?"green":trend==="BEARISH"?"red":"gold"}">${trend}</b></div>
     <div class="tile">MARKET STRUCTURE<b>${structure}</b></div>
@@ -698,7 +748,7 @@ function calculateRisk(){
 }
 function countdown(){
   const s=TF[timeframe].seconds,left=s-(Math.floor(Date.now()/1000)%s);
-  $("countdown").textContent="CANDLE CLOSE "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+  $("countdown").textContent="CLOSE "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
 }
 async function screenshotAI(){
   const f=$("screenshot").files[0];
@@ -736,7 +786,8 @@ $("toggleLogScale").onclick=()=>{
 $("zoomIn").onclick=()=>{const r=chart.timeScale().getVisibleLogicalRange();if(r){const m=(r.from+r.to)/2,s=(r.to-r.from)*.75;chart.timeScale().setVisibleLogicalRange({from:m-s/2,to:m+s/2});}};
 $("zoomOut").onclick=()=>{const r=chart.timeScale().getVisibleLogicalRange();if(r){const m=(r.from+r.to)/2,s=(r.to-r.from)*1.35;chart.timeScale().setVisibleLogicalRange({from:m-s/2,to:m+s/2});}};
 $("resetChart").onclick=()=>chart.timeScale().fitContent();
-window.addEventListener("resize",resizeStageChart);
+window.addEventListener("resize",()=>setTimeout(resizeStageChart,50));
+window.addEventListener("orientationchange",()=>setTimeout(resizeStageChart,180));
 updateSelection();loadMarket();countdown();
 setInterval(countdown,1000);
 setInterval(()=>{if(!isLoading)loadQuote();},15000);
