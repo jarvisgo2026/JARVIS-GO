@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,183 +7,227 @@
 <title>JARVIS GO | AI Trading Terminal</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#070b13;--panel:#101a29;--panel2:#0a1422;--line:#263950;--text:#e8f1ff;--muted:#8da2bd;--green:#20d69b;--red:#ff536b;--blue:#36a6ff;--gold:#f5c451;--purple:#a78bfa}
+:root{--bg:#060a12;--panel:#0e1726;--panel2:#09111d;--line:#22354c;--text:#eaf2ff;--muted:#889db8;--green:#1fd398;--red:#ff4f67;--blue:#38a5ff;--gold:#f4c44e;--purple:#a78bfa}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:16px 18px;background:#0b1422;border-bottom:1px solid var(--line);font-size:23px;font-weight:900;letter-spacing:2px}
-header span{color:var(--blue)}
-main{max-width:1450px;margin:auto;padding:13px}
-h2{font-size:14px;letter-spacing:1px;margin:22px 0 10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
-.tile{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0;font-size:10px;color:var(--muted)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{padding:14px 20px;background:#091220;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{font-size:22px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--blue)}
+.status-pill{border:1px solid rgba(31,211,152,.55);background:rgba(31,211,152,.08);color:var(--green);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700}
+main{max-width:1480px;margin:auto;padding:14px}
+h2{font-size:13px;letter-spacing:1.2px;color:#b8cae0;margin:22px 0 10px;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;font-size:10px;color:var(--muted);letter-spacing:.5px}
 .tile b{display:block;color:var(--text);font-size:15px;margin-top:8px;overflow-wrap:anywhere}
 .muted{color:var(--muted);font-size:11px;line-height:1.6}
 .green{color:var(--green)!important}.red{color:var(--red)!important}.gold{color:var(--gold)!important}.blue{color:var(--blue)!important}
 .controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-button{background:#17263b;color:var(--text);border:1px solid #304663;padding:9px 12px;border-radius:7px;font-weight:bold;font-size:10px;cursor:pointer}
-button.active{background:#087bc7;border-color:var(--blue);color:white}
-button:disabled{opacity:.5}
-.primary{background:#087bc7;border-color:var(--blue)}
+button{background:#152337;color:var(--text);border:1px solid #2d4360;padding:9px 13px;border-radius:8px;font-weight:700;font-size:10px;letter-spacing:.4px;cursor:pointer;transition:.15s}
+button:hover{border-color:#4b6f9c}
+button.active{background:#0b78c7;border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#0b78c7;border-color:var(--blue)}
 .full{width:100%;padding:13px}
-.chartbox{height:470px;position:relative;background:#080f1b;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+
+.terminal-grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:12px;align-items:stretch}
+.chartbox{height:540px;position:relative;background:#070d18;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #chart{width:100%;height:100%}
-.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0 12px}
+#overlayCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.report-panel{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px;max-height:540px;overflow-y:auto}
+.report-title{font-size:13px;font-weight:900;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px;letter-spacing:.5px}
+.report-item{border-bottom:1px dashed #1a2a40;padding-bottom:7px;font-size:11px;line-height:1.45}
+.report-item:last-child{border-bottom:none}
+.report-k{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:.7px;display:block;margin-bottom:2px}
+
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .charttools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-input,select,textarea{width:100%;background:#08111e;color:var(--text);border:1px solid #30415b;border-radius:7px;padding:10px;font-size:13px}
+input,select,textarea{width:100%;background:#070f1b;color:var(--text);border:1px solid #2c3e58;border-radius:8px;padding:10px;font-size:13px}
 label{display:block;color:var(--muted);font-size:11px;margin:9px 0 5px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}
-th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--muted)}
 .tablewrap{overflow-x:auto}
 #message{font-size:12px;color:var(--gold);padding:8px 0}
 .stat{font-size:12px;line-height:1.9}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:22px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-.legend span{font-size:10px;color:var(--muted)}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
-@media(max-width:650px){main{padding:8px}.chartbox{height:390px}header{font-size:19px}.two{grid-template-columns:1fr}}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:24px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.legend span{font-size:10px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.sw-box{width:12px;height:10px;border-radius:2px;display:inline-block}
+.sw-line{width:15px;height:0;border-top:2px dashed #38a5ff;display:inline-block}
+@media(max-width:980px){.terminal-grid{grid-template-columns:1fr}.report-panel{max-height:none}}
+@media(max-width:650px){main{padding:8px}.chartbox{height:400px}.brand{font-size:19px}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>JARVIS <span>GO</span> <small style="font-size:10px;color:#20d69b">● AI TRADING TERMINAL</small></header>
+<header>
+  <div class="brand">JARVIS <span>GO</span> <small style="font-size:10px;color:#889db8">AI TRADING TERMINAL</small></div>
+  <div class="status-pill" id="analysisBadge">Analysis: Ready</div>
+</header>
 <main>
 
 <div class="card">
-<div class="muted">LIVE MARKET · SELECTED MARKET ONLY</div>
-<div class="grid" style="margin-top:10px">
-<div class="tile">MARKET<b id="marketName">GOLD</b></div>
-<div class="tile">LIVE PRICE<b id="livePrice">--</b></div>
-<div class="tile">CONNECTION<b id="connection" class="gold">CONNECTING</b></div>
-<div class="tile">LAST UPDATE<b id="lastUpdate">--</b></div>
-</div>
+  <div class="muted">LIVE MARKET · SELECTED MARKET ONLY</div>
+  <div class="grid" style="margin-top:10px">
+    <div class="tile">MARKET<b id="marketName">GOLD</b></div>
+    <div class="tile">LIVE PRICE<b id="livePrice">--</b></div>
+    <div class="tile">CONNECTION<b id="connection" class="gold">CONNECTING</b></div>
+    <div class="tile">LAST UPDATE<b id="lastUpdate">--</b></div>
+  </div>
 </div>
 
 <h2>01 — MARKET SELECTION</h2>
 <div class="card">
-<div class="controls" id="markets">
-<button class="active" data-market="GOLD">GOLD / XAUUSD</button>
-<button data-market="BTC">BITCOIN / BTCUSDT</button>
-<button data-market="EURUSD">EUR / USD</button>
-</div>
-<div class="muted">SELECT TIMEFRAME</div>
-<div class="controls" id="timeframes">
-<button data-tf="M1">1M</button>
-<button class="active" data-tf="M5">5M</button>
-<button data-tf="M15">15M</button>
-<button data-tf="M30">30M</button>
-<button data-tf="H1">1H</button>
-<button data-tf="H4">4H</button>
-<button data-tf="D1">1D</button>
-</div>
-<div id="message">Connecting to JARVIS API...</div>
+  <div class="controls" id="markets">
+    <button class="active" data-market="GOLD">GOLD / XAUUSD</button>
+    <button data-market="BTC">BITCOIN / BTCUSDT</button>
+    <button data-market="EURUSD">EUR / USD</button>
+  </div>
+  <div class="muted">SELECT TIMEFRAME</div>
+  <div class="controls" id="timeframes">
+    <button data-tf="M1">1M</button>
+    <button class="active" data-tf="M5">5M</button>
+    <button data-tf="M15">15M</button>
+    <button data-tf="M30">30M</button>
+    <button data-tf="H1">1H</button>
+    <button data-tf="H4">4H</button>
+    <button data-tf="D1">1D</button>
+  </div>
+  <div id="message">Connecting to JARVIS API...</div>
 </div>
 
 <h2>02 — PROFESSIONAL PRICE ACTION CHART</h2>
 <div class="card">
-<div class="charthead">
-<div><b id="chartTitle">GOLD · M5</b><div class="muted">LIVE CANDLES · MARKET STRUCTURE · SMC / ICT</div></div>
-<div class="gold" id="countdown">CANDLE CLOSE --:--</div>
-</div>
-<div class="chartbox"><div id="chart"></div></div>
-<div class="charttools">
-<button id="zoomIn">ZOOM IN +</button>
-<button id="zoomOut">ZOOM OUT −</button>
-<button id="resetChart">RESET VIEW</button>
-</div>
-<div class="legend">
-<span><i class="dot" style="background:#36a6ff"></i>BOS</span>
-<span><i class="dot" style="background:#f5c451"></i>CHoCH</span>
-<span><i class="dot" style="background:#ff9f43"></i>Liquidity Sweep</span>
-<span><i class="dot" style="background:#a78bfa"></i>FVG</span>
-<span><i class="dot" style="background:#20d69b"></i>Order Block</span>
-</div>
-<div class="card" style="margin-top:13px">
-<div class="charthead"><b>CHART VISIBILITY</b><span class="muted">Individual layer controls</span></div>
-<div class="controls" id="layerControls">
-<button data-layer="bos">BOS</button>
-<button data-layer="choch">CHoCH</button>
-<button data-layer="sweep">LIQUIDITY SWEEP</button>
-<button data-layer="fvg">FVG ZONES</button>
-<button data-layer="ob">ORDER BLOCK</button>
-<button data-layer="ema">EMA LINES</button>
-</div>
-<div class="muted">Blue button = visible. Dark button = hidden. Markings are calculated from available candle data.</div>
-</div>
+  <div class="charthead">
+    <div><b id="chartTitle">GOLD · M5</b><div class="muted">LIVE CANDLES · SMC / ICT ZONES · EQH/EQL · TRENDLINE</div></div>
+    <div class="gold" id="countdown">CANDLE CLOSE --:--</div>
+  </div>
+
+  <div class="terminal-grid">
+    <div class="chartbox" id="chartBox">
+      <div id="chart"></div>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+
+    <aside class="report-panel" id="aiReportPanel">
+      <div class="report-title">AI Analysis Report</div>
+      <div class="report-item"><span class="report-k">MARKET STRUCTURE</span>Waiting for candle data...</div>
+      <div class="report-item"><span class="report-k">SMART MONEY CONCEPTS</span>--</div>
+      <div class="report-item"><span class="report-k">ICT ANALYSIS</span>--</div>
+      <div class="report-item"><span class="report-k">ORDER BLOCKS</span>--</div>
+      <div class="report-item"><span class="report-k">FAIR VALUE GAPS</span>--</div>
+      <div class="report-item"><span class="report-k">LIQUIDITY</span>--</div>
+      <div class="report-item"><span class="report-k">SUPPORT / RESISTANCE</span>--</div>
+      <div class="report-item"><span class="report-k">TRADE SETUP</span>--</div>
+      <div class="report-item"><span class="report-k">RISK MANAGEMENT</span>--</div>
+      <div class="report-item"><span class="report-k">CONFIDENCE</span>--</div>
+    </aside>
+  </div>
+
+  <div class="charttools">
+    <button id="zoomIn">ZOOM IN +</button>
+    <button id="zoomOut">ZOOM OUT −</button>
+    <button id="resetChart">RESET VIEW</button>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw-box" style="background:rgba(31,211,152,.55)"></i>Bullish OB / Support</span>
+    <span><i class="sw-box" style="background:rgba(255,79,103,.55)"></i>Bearish OB / FVG</span>
+    <span><i class="sw-box" style="background:rgba(167,139,250,.55)"></i>Bullish FVG</span>
+    <span><i class="sw-box" style="background:rgba(244,196,78,.55)"></i>Resistance / Discount</span>
+    <span><i class="sw-line" style="border-color:#38a5ff"></i>BOS</span>
+    <span><i class="sw-line" style="border-color:#1fd398"></i>CHoCH</span>
+    <span><i class="sw-line" style="border-color:#e2ecff"></i>Trendline / EQH-EQL</span>
+  </div>
+
+  <div class="card" style="margin-top:13px">
+    <div class="charthead"><b>CHART VISIBILITY</b><span class="muted">Individual layer controls</span></div>
+    <div class="controls" id="layerControls">
+      <button class="active" data-layer="bos">BOS</button>
+      <button class="active" data-layer="choch">CHoCH</button>
+      <button class="active" data-layer="sweep">LIQUIDITY SWEEP</button>
+      <button class="active" data-layer="fvg">FVG ZONES</button>
+      <button class="active" data-layer="ob">ORDER BLOCK</button>
+      <button class="active" data-layer="eq">EQH / EQL</button>
+      <button class="active" data-layer="sr">S/R & TRENDLINE</button>
+      <button data-layer="ema">EMA LINES</button>
+    </div>
+    <div class="muted">Blue button = visible. Dark button = hidden. Markings are calculated from live candle data.</div>
+  </div>
 </div>
 
 <h2>03 — MARKET ANALYSIS</h2>
 <div class="card">
-<div class="two">
-<div><label>EMA FAST PERIOD</label><input id="emaFast" type="number" min="2" max="200" value="9"></div>
-<div><label>EMA SLOW PERIOD</label><input id="emaSlow" type="number" min="2" max="300" value="21"></div>
-</div>
-<button class="primary full" id="runAnalysis" style="margin-top:12px">RUN MARKET ANALYSIS</button>
+  <div class="two">
+    <div><label>EMA FAST PERIOD</label><input id="emaFast" type="number" min="2" max="200" value="9"></div>
+    <div><label>EMA SLOW PERIOD</label><input id="emaSlow" type="number" min="2" max="300" value="21"></div>
+  </div>
+  <button class="primary full" id="runAnalysis" style="margin-top:12px">RUN MARKET ANALYSIS</button>
 </div>
 <div class="grid" id="analysisCards">
-<div class="tile">MARKET TREND<b>Waiting</b></div>
-<div class="tile">STRUCTURE<b>Waiting</b></div>
-<div class="tile">BOS / CHoCH<b>Waiting</b></div>
-<div class="tile">LIQUIDITY<b>Waiting</b></div>
-<div class="tile">EMA<b>Waiting</b></div>
-<div class="tile">PREMIUM / DISCOUNT<b>Waiting</b></div>
+  <div class="tile">MARKET TREND<b>Waiting</b></div>
+  <div class="tile">STRUCTURE<b>Waiting</b></div>
+  <div class="tile">BOS / CHoCH<b>Waiting</b></div>
+  <div class="tile">LIQUIDITY<b>Waiting</b></div>
+  <div class="tile">EMA<b>Waiting</b></div>
+  <div class="tile">PREMIUM / DISCOUNT<b>Waiting</b></div>
 </div>
 <div class="card"><b>ANALYSIS DETAILS</b><div class="stat" id="analysisText" style="margin-top:10px">Waiting for candle data...</div></div>
 
 <h2>04 — SMC / ICT ZONE MONITOR</h2>
 <div class="card">
-<div class="muted">Detected zones from the currently loaded candles.</div>
-<div class="tablewrap">
-<table>
-<thead><tr><th>ZONE</th><th>DIRECTION</th><th>TOP</th><th>BOTTOM</th><th>STATUS</th></tr></thead>
-<tbody id="zones"><tr><td colspan="5">Waiting for analysis</td></tr></tbody>
-</table>
-</div>
+  <div class="muted">Detected zones from the currently loaded candles.</div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>ZONE</th><th>DIRECTION</th><th>TOP</th><th>BOTTOM</th><th>STATUS</th></tr></thead>
+      <tbody id="zones"><tr><td colspan="5">Waiting for analysis</td></tr></tbody>
+    </table>
+  </div>
 </div>
 
 <h2>05 — TRADE SETUP</h2>
 <div class="card">
-<div class="grid" id="tradeCards">
-<div class="tile">SIGNAL<b>WAITING</b></div>
-<div class="tile">ENTRY<b>--</b></div>
-<div class="tile">STOP LOSS<b>--</b></div>
-<div class="tile">TARGET 1<b>--</b></div>
-<div class="tile">TARGET 2<b>--</b></div>
-<div class="tile">TARGET 3<b>--</b></div>
-<div class="tile">RISK / REWARD<b>--</b></div>
-</div>
-<div class="muted" id="tradeReason" style="margin-top:10px">Run market analysis to evaluate a possible setup. No trade is not an error.</div>
+  <div class="grid" id="tradeCards">
+    <div class="tile">SIGNAL<b>WAITING</b></div>
+    <div class="tile">ENTRY<b>--</b></div>
+    <div class="tile">STOP LOSS<b>--</b></div>
+    <div class="tile">TARGET 1<b>--</b></div>
+    <div class="tile">TARGET 2<b>--</b></div>
+    <div class="tile">TARGET 3<b>--</b></div>
+    <div class="tile">RISK / REWARD<b>--</b></div>
+  </div>
+  <div class="muted" id="tradeReason" style="margin-top:10px">Run market analysis to evaluate a possible setup. No trade is not an error.</div>
 </div>
 
 <h2>06 — RISK MANAGEMENT</h2>
 <div class="card">
-<div class="two">
-<div><label>Trading Capital</label><input id="capital" type="number" value="1000"></div>
-<div><label>Risk Per Trade (%)</label><input id="riskPercent" type="number" value="1" step="0.1"></div>
-<div><label>Entry Price</label><input id="riskEntry" type="number" step="any" placeholder="Entry"></div>
-<div><label>Stop Loss</label><input id="riskSL" type="number" step="any" placeholder="Stop loss"></div>
-<div><label>Contract Size</label><input id="contractSize" type="number" value="100"></div>
-<div><label>Value Per Price Unit</label><input id="unitValue" type="number" value="1" step="any"></div>
-</div>
-<button class="primary full" id="calculateRisk" style="margin-top:12px">CALCULATE POSITION SIZE</button>
-<div class="grid" id="riskResult" style="margin-top:10px">
-<div class="tile">MAXIMUM RISK<b>--</b></div><div class="tile">LOT SIZE<b>--</b></div><div class="tile">POSITION UNITS<b>--</b></div>
-</div>
+  <div class="two">
+    <div><label>Trading Capital</label><input id="capital" type="number" value="1000"></div>
+    <div><label>Risk Per Trade (%)</label><input id="riskPercent" type="number" value="1" step="0.1"></div>
+    <div><label>Entry Price</label><input id="riskEntry" type="number" step="any" placeholder="Entry"></div>
+    <div><label>Stop Loss</label><input id="riskSL" type="number" step="any" placeholder="Stop loss"></div>
+    <div><label>Contract Size</label><input id="contractSize" type="number" value="100"></div>
+    <div><label>Value Per Price Unit</label><input id="unitValue" type="number" value="1" step="any"></div>
+  </div>
+  <button class="primary full" id="calculateRisk" style="margin-top:12px">CALCULATE POSITION SIZE</button>
+  <div class="grid" id="riskResult" style="margin-top:10px">
+    <div class="tile">MAXIMUM RISK<b>--</b></div><div class="tile">LOT SIZE<b>--</b></div><div class="tile">POSITION UNITS<b>--</b></div>
+  </div>
 </div>
 
 <h2>07 — AI SCREENSHOT ANALYSIS</h2>
 <div class="card">
-<div class="muted">Upload your trading chart for AI vision analysis.</div>
-<label>Chart Screenshot</label><input type="file" id="screenshot" accept="image/png,image/jpeg,image/webp">
-<label>Market</label>
-<select id="shotMarket"><option value="GOLD">GOLD / XAUUSD</option><option value="BTC">BITCOIN / BTCUSDT</option><option value="EURUSD">EUR / USD</option></select>
-<label>Timeframe</label>
-<select id="shotTF"><option>M1</option><option selected>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select>
-<label>Additional Question</label><textarea id="shotQuestion" placeholder="Analyze market structure, liquidity, FVG, OB and possible trade setup."></textarea>
-<button class="primary full" id="analyzeScreenshot" style="margin-top:12px">ANALYZE SCREENSHOT WITH AI</button>
-<div id="aiStatus" class="gold" style="font-size:12px;margin-top:12px"></div>
-<div class="card" id="aiResult">AI result will appear here.</div>
+  <div class="muted">Upload your trading chart for AI vision analysis.</div>
+  <label>Chart Screenshot</label><input type="file" id="screenshot" accept="image/png,image/jpeg,image/webp">
+  <label>Market</label>
+  <select id="shotMarket"><option value="GOLD">GOLD / XAUUSD</option><option value="BTC">BITCOIN / BTCUSDT</option><option value="EURUSD">EUR / USD</option></select>
+  <label>Timeframe</label>
+  <select id="shotTF"><option>M1</option><option selected>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select>
+  <label>Additional Question</label><textarea id="shotQuestion" placeholder="Analyze market structure, liquidity, FVG, OB and possible trade setup."></textarea>
+  <button class="primary full" id="analyzeScreenshot" style="margin-top:12px">ANALYZE SCREENSHOT WITH AI</button>
+  <div id="aiStatus" class="gold" style="font-size:12px;margin-top:12px"></div>
+  <div class="card" id="aiResult">AI result will appear here.</div>
 </div>
 
 <footer>JARVIS GO · PROFESSIONAL TRADING TERMINAL · EDUCATIONAL TOOL · NO GUARANTEED SIGNALS</footer>
@@ -195,359 +238,466 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:22px}
 const API="https://jarvis-go-api.yewaleashish8.workers.dev";
 const MARKETS={GOLD:{code:"XAUUSD",type:"forex"},BTC:{code:"BTCUSDT",type:"crypto"},EURUSD:{code:"EURUSD",type:"forex"}};
 const TF={
-M1:{k:"M1",seconds:60},M5:{k:"M5",seconds:300},
-M15:{k:"M15",seconds:900},M30:{k:"M15",seconds:1800,aggregate:2},
-H1:{k:"H1",seconds:3600},H4:{k:"H1",seconds:14400,aggregate:4},D1:{k:"D1",seconds:86400}
+  M1:{k:"M1",seconds:60},M5:{k:"M5",seconds:300},
+  M15:{k:"M15",seconds:900},M30:{k:"M15",seconds:1800,aggregate:2},
+  H1:{k:"H1",seconds:3600},H4:{k:"H1",seconds:14400,aggregate:4},D1:{k:"D1",seconds:86400}
 };
 let market="GOLD",timeframe="M5",candles=[],currentPrice=null,isLoading=false;
-let zones=[],analysisResult=null,overlayLines=[],markers=[];
-const layerState={bos:false,choch:false,sweep:false,fvg:false,ob:false,ema:false};
+let zones=[],analysisResult=null,markers=[];
+const layerState={bos:true,choch:true,sweep:true,fvg:true,ob:true,eq:true,sr:true,ema:false};
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
 function msg(s){$("message").textContent=s;}
 
 function url(kind){
-const m=MARKETS[market];
-return API+"/api/"+(m.type==="crypto"?"crypto":"forex")+"/"+kind+"?code="+m.code+
-(kind==="kline"?"&kType="+TF[timeframe].k+"&limit=500":"");
+  const m=MARKETS[market];
+  return API+"/api/"+(m.type==="crypto"?"crypto":"forex")+"/"+kind+"?code="+m.code+
+    (kind==="kline"?"&kType="+TF[timeframe].k+"&limit=500":"");
 }
 async function request(u){
-const r=await fetch(u,{cache:"no-store"});
-const j=await r.json();
-if(!r.ok||j.success===false)throw Error(j.error||j.message||"HTTP "+r.status);
-return j;
+  const r=await fetch(u,{cache:"no-store"});
+  const j=await r.json();
+  if(!r.ok||j.success===false)throw Error(j.error||j.message||"HTTP "+r.status);
+  return j;
 }
 function unwrap(j){
-let d=j?.data?.data??j?.data??j;
-if(Array.isArray(d))return d;
-return d?.data??d?.candles??d?.quote??d;
+  let d=j?.data?.data??j?.data??j;
+  if(Array.isArray(d))return d;
+  return d?.data??d?.candles??d?.quote??d;
 }
 function parseCandles(j){
-let d=unwrap(j);if(!Array.isArray(d))return [];
-return d.map(x=>({
-time:Math.floor(Number(x.t??x.time??x.timestamp)/1000),
-open:Number(x.o??x.open),high:Number(x.h??x.high),
-low:Number(x.l??x.low),close:Number(x.c??x.close)
-})).filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite))
-.sort((a,b)=>a.time-b.time).filter((x,i,a)=>i===0||x.time!==a[i-1].time);
+  let d=unwrap(j);if(!Array.isArray(d))return [];
+  return d.map(x=>({
+    time:Math.floor(Number(x.t??x.time??x.timestamp)/1000),
+    open:Number(x.o??x.open),high:Number(x.h??x.high),
+    low:Number(x.l??x.low),close:Number(x.c??x.close)
+  })).filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite))
+  .sort((a,b)=>a.time-b.time).filter((x,i,a)=>i===0||x.time!==a[i-1].time);
 }
 
-/* iTick LIVE PRICE PARSER
-   Correct live price field: data.data.ld
-   The ld field is deliberately checked before reference/previous price fields.
-*/
+/* iTick LIVE PRICE PARSER: data.data.ld priority */
 function findPrice(obj,depth=0){
-if(obj==null||depth>6)return null;
-
-if(Array.isArray(obj)){
-for(const item of obj){
-const result=findPrice(item,depth+1);
-if(result!==null)return result;
-}
-return null;
-}
-
-if(typeof obj!=="object")return null;
-
-/* Exact iTick quote response path: data.data.ld */
-const exact=obj?.data?.data?.ld;
-if(exact!==undefined&&exact!==null&&exact!==""&&Number.isFinite(Number(exact))&&Number(exact)>0){
-return Number(exact);
-}
-
-/* Direct ld field on the current object */
-if(obj.ld!==undefined&&obj.ld!==null&&obj.ld!==""&&Number.isFinite(Number(obj.ld))&&Number(obj.ld)>0){
-return Number(obj.ld);
-}
-
-/* Search nested objects before using fallback price fields */
-for(const value of Object.values(obj)){
-if(value&&typeof value==="object"){
-const result=findPrice(value,depth+1);
-if(result!==null)return result;
-}
-}
-
-/* Fallback fields for other supported quote response formats */
-for(const key of ["last","lastPrice","last_price","price","close","c","p","bid"]){
-const value=obj[key];
-if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value))&&Number(value)>0){
-return Number(value);
-}
-}
-return null;
+  if(obj==null||depth>6)return null;
+  if(Array.isArray(obj)){
+    for(const item of obj){const r=findPrice(item,depth+1);if(r!==null)return r;}
+    return null;
+  }
+  if(typeof obj!=="object")return null;
+  const exact=obj?.data?.data?.ld;
+  if(exact!==undefined&&exact!==null&&exact!==""&&Number.isFinite(Number(exact))&&Number(exact)>0)return Number(exact);
+  if(obj.ld!==undefined&&obj.ld!==null&&obj.ld!==""&&Number.isFinite(Number(obj.ld))&&Number(obj.ld)>0)return Number(obj.ld);
+  for(const value of Object.values(obj)){
+    if(value&&typeof value==="object"){const r=findPrice(value,depth+1);if(r!==null)return r;}
+  }
+  for(const key of ["last","lastPrice","last_price","price","close","c","p","bid"]){
+    const value=obj[key];
+    if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value))&&Number(value)>0)return Number(value);
+  }
+  return null;
 }
 
 function aggregate(a){
-const m=new Map(),s=TF[timeframe].seconds;
-a.forEach(c=>{
-const t=Math.floor(c.time/s)*s;
-if(!m.has(t))m.set(t,{...c,time:t});
-else{let x=m.get(t);x.high=Math.max(x.high,c.high);x.low=Math.min(x.low,c.low);x.close=c.close;}
-});
-return [...m.values()].sort((a,b)=>a.time-b.time);
+  const m=new Map(),s=TF[timeframe].seconds;
+  a.forEach(c=>{
+    const t=Math.floor(c.time/s)*s;
+    if(!m.has(t))m.set(t,{...c,time:t});
+    else{let x=m.get(t);x.high=Math.max(x.high,c.high);x.low=Math.min(x.low,c.low);x.close=c.close;}
+  });
+  return [...m.values()].sort((a,b)=>a.time-b.time);
 }
 
-const chart=LightweightCharts.createChart($("chart"),{
-width:$("chart").clientWidth,height:$("chart").clientHeight,
-layout:{background:{color:"#080f1b"},textColor:"#91a5c0",fontSize:11},
-grid:{vertLines:{color:"#142238"},horzLines:{color:"#142238"}},
-rightPriceScale:{borderColor:"#30415b",scaleMargins:{top:.08,bottom:.08}},
-timeScale:{borderColor:"#30415b",timeVisible:true,secondsVisible:false,rightOffset:7,barSpacing:9},
-crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:"#8ca2bd",style:2},horzLine:{color:"#8ca2bd",style:2}},
-handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true},
-handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+const chartBox=$("chartBox"),chartEl=$("chart"),overlayCanvas=$("overlayCanvas");
+const ctx=overlayCanvas.getContext("2d");
+
+const chart=LightweightCharts.createChart(chartEl,{
+  width:chartBox.clientWidth||800,height:chartBox.clientHeight||540,
+  layout:{background:{color:"#070d18"},textColor:"#8fa4c0",fontSize:11},
+  grid:{vertLines:{color:"rgba(34,53,76,.35)"},horzLines:{color:"rgba(34,53,76,.35)"}},
+  rightPriceScale:{borderColor:"#2b3e58",scaleMargins:{top:.08,bottom:.08}},
+  timeScale:{borderColor:"#2b3e58",timeVisible:true,secondsVisible:false,rightOffset:12,barSpacing:9},
+  crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:"#8fa4c0",style:2},horzLine:{color:"#8fa4c0",style:2}},
+  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true},
+  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
 });
 const series=chart.addCandlestickSeries({
-upColor:"#20d69b",downColor:"#ff536b",borderUpColor:"#20d69b",
-borderDownColor:"#ff536b",wickUpColor:"#20d69b",wickDownColor:"#ff536b"
+  upColor:"#1fd398",downColor:"#ff4f67",borderUpColor:"#1fd398",
+  borderDownColor:"#ff4f67",wickUpColor:"#1fd398",wickDownColor:"#ff4f67"
 });
-const emaFastLine=chart.addLineSeries({color:"#f5c451",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
-const emaSlowLine=chart.addLineSeries({color:"#36a6ff",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+const emaFastLine=chart.addLineSeries({color:"#f4c44e",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+const emaSlowLine=chart.addLineSeries({color:"#38a5ff",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+
+function syncCanvasSize(){
+  const dpr=window.devicePixelRatio||1;
+  const w=chartBox.clientWidth||800,h=chartBox.clientHeight||540;
+  overlayCanvas.width=Math.max(1,Math.floor(w*dpr));
+  overlayCanvas.height=Math.max(1,Math.floor(h*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function drawTag(x,y,text,bg,border){
+  ctx.save();
+  ctx.font="700 10px Inter,Arial,sans-serif";
+  const padX=7,h=18,w=ctx.measureText(text).width+padX*2;
+  const rx=Math.max(6,Math.min(x,overlayCanvas.clientWidth-w-68));
+  const ry=Math.max(6,Math.min(y,overlayCanvas.clientHeight-h-6));
+  ctx.fillStyle=bg;
+  ctx.strokeStyle=border;
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.roundRect(rx,ry,w,h,4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle="#f4f8ff";
+  ctx.fillText(text,rx+padX,ry+12.5);
+  ctx.restore();
+}
+
+function drawZoneBox(x1,x2,y1,y2,fill,stroke,badge,alpha=1){
+  const left=Math.min(x1,x2),width=Math.max(24,Math.abs(x2-x1));
+  const top=Math.min(y1,y2),height=Math.max(8,Math.abs(y2-y1));
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=fill;
+  ctx.fillRect(left,top,width,height);
+  ctx.strokeStyle=stroke;
+  ctx.lineWidth=1.25;
+  ctx.strokeRect(left,top,width,height);
+  if(badge)drawTag(left+6,top+4,badge,"rgba(7,13,24,.88)",stroke);
+  ctx.restore();
+}
+
+function renderCanvasOverlays(){
+  syncCanvasSize();
+  const w=chartBox.clientWidth||800,h=chartBox.clientHeight||540;
+  ctx.clearRect(0,0,w,h);
+  if(!candles.length||!analysisResult)return;
+  const ts=chart.timeScale();
+  const endX=Math.min(w-64,(ts.timeToCoordinate(candles.at(-1).time)??(w-140))+75);
+
+  if(layerState.sr&&analysisResult.dealingRange){
+    const {lo,hi,mid}=analysisResult.dealingRange;
+    const yLo=series.priceToCoordinate(lo),yMid=series.priceToCoordinate(mid),yHi=series.priceToCoordinate(hi);
+    if(yLo!=null&&yMid!=null){
+      drawZoneBox(36,endX,yMid,yLo,"rgba(31,211,152,.06)","rgba(31,211,152,.32)","Discount Zone",0.95);
+    }
+    if(yHi!=null){
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle="rgba(244,196,78,.85)";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(36,yHi);ctx.lineTo(endX,yHi);ctx.stroke();ctx.restore();
+      drawTag(endX-86,yHi-22,"Resistance","rgba(244,196,78,.18)","#f4c44e");
+    }
+    if(analysisResult.trendline&&analysisResult.trendline.length===2){
+      const [p1,p2]=analysisResult.trendline;
+      const x1=ts.timeToCoordinate(p1.time),y1=series.priceToCoordinate(p1.price);
+      const x2=ts.timeToCoordinate(p2.time),y2=series.priceToCoordinate(p2.price);
+      if(x1!=null&&y1!=null&&x2!=null&&y2!=null){
+        ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle="rgba(234,242,255,.85)";ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+      }
+    }
+  }
+
+  if(layerState.fvg){
+    zones.filter(z=>z.type==="FVG").slice(-3).forEach(z=>{
+      const x1=ts.timeToCoordinate(z.time),y1=series.priceToCoordinate(z.top),y2=series.priceToCoordinate(z.bottom);
+      if(x1==null||y1==null||y2==null)return;
+      const bull=z.direction==="BULLISH";
+      drawZoneBox(x1,endX,y1,y2,bull?"rgba(167,139,250,.15)":"rgba(255,79,103,.15)",bull?"#a78bfa":"#ff4f67",bull?"FVG Bullish":"FVG Bearish",z.mitigated?0.45:0.95);
+    });
+  }
+
+  if(layerState.ob){
+    zones.filter(z=>z.type==="ORDER BLOCK").slice(-2).forEach(z=>{
+      const x1=ts.timeToCoordinate(z.time),y1=series.priceToCoordinate(z.top),y2=series.priceToCoordinate(z.bottom);
+      if(x1==null||y1==null||y2==null)return;
+      const bull=z.direction==="BULLISH";
+      drawZoneBox(x1,endX,y1,y2,bull?"rgba(31,211,152,.18)":"rgba(255,79,103,.19)",bull?"#1fd398":"#ff4f67",bull?"Bullish OB":"Bearish OB",z.mitigated?0.45:0.98);
+    });
+  }
+
+  if(layerState.eq&&analysisResult.eqLevels){
+    analysisResult.eqLevels.forEach(eq=>{
+      const x1=ts.timeToCoordinate(eq.t1),x2=ts.timeToCoordinate(eq.t2),y=series.priceToCoordinate(eq.price);
+      if(x1==null||x2==null||y==null)return;
+      ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle="#38a5ff";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+      [x1,x2].forEach(cx=>{
+        ctx.beginPath();ctx.arc(cx,y,4,0,Math.PI*2);ctx.fillStyle="#070d18";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#eaf2ff";ctx.stroke();
+      });
+      ctx.restore();
+      drawTag(Math.min(x1,x2),y-23,eq.label,"rgba(56,165,255,.18)","#38a5ff");
+    });
+  }
+}
+
+chart.timeScale().subscribeVisibleLogicalRangeChange(renderCanvasOverlays);
+chart.timeScale().subscribeVisibleTimeRangeChange(renderCanvasOverlays);
 
 function updateSelection(){
-document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===market));
-document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b.dataset.tf===timeframe));
-$("marketName").textContent=MARKETS[market].code;
-$("chartTitle").textContent=MARKETS[market].code+" · "+timeframe;
-$("shotMarket").value=market;$("shotTF").value=timeframe;
+  document.querySelectorAll("[data-market]").forEach(b=>b.classList.toggle("active",b.dataset.market===market));
+  document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b.dataset.tf===timeframe));
+  $("marketName").textContent=MARKETS[market].code;
+  $("chartTitle").textContent=MARKETS[market].code+" · "+timeframe;
+  $("shotMarket").value=market;$("shotTF").value=timeframe;
 }
 function removeOverlays(){
-overlayLines.forEach(x=>{try{series.removePriceLine(x)}catch(e){}});
-overlayLines=[];markers=[];series.setMarkers([]);
-emaFastLine.setData([]);emaSlowLine.setData([]);
+  markers=[];series.setMarkers([]);
+  emaFastLine.setData([]);emaSlowLine.setData([]);
+  ctx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height);
 }
 function clearAnalysis(){
-analysisResult=null;zones=[];removeOverlays();
-$("analysisText").textContent="Select RUN MARKET ANALYSIS after candle data loads.";
-$("zones").innerHTML='<tr><td colspan="5">Waiting for analysis</td></tr>';
-$("tradeReason").textContent="Analysis required.";
-$("tradeCards").innerHTML='<div class="tile">SIGNAL<b>WAITING</b></div><div class="tile">ENTRY<b>--</b></div><div class="tile">STOP LOSS<b>--</b></div><div class="tile">TARGET 1<b>--</b></div><div class="tile">TARGET 2<b>--</b></div><div class="tile">TARGET 3<b>--</b></div><div class="tile">RISK / REWARD<b>--</b></div>';
+  analysisResult=null;zones=[];removeOverlays();
+  $("analysisBadge").textContent="Analysis: Pending";
+  $("analysisText").textContent="Select RUN MARKET ANALYSIS after candle data loads.";
+  $("zones").innerHTML='<tr><td colspan="5">Waiting for analysis</td></tr>';
+  $("tradeReason").textContent="Analysis required.";
+  $("tradeCards").innerHTML='<div class="tile">SIGNAL<b>WAITING</b></div><div class="tile">ENTRY<b>--</b></div><div class="tile">STOP LOSS<b>--</b></div><div class="tile">TARGET 1<b>--</b></div><div class="tile">TARGET 2<b>--</b></div><div class="tile">TARGET 3<b>--</b></div><div class="tile">RISK / REWARD<b>--</b></div>';
 }
 async function loadMarket(){
-if(isLoading)return;
-isLoading=true;updateSelection();clearAnalysis();candles=[];currentPrice=null;
-series.setData([]);$("livePrice").textContent="--";
-$("connection").textContent="CONNECTING";$("connection").className="gold";
-msg("Loading "+MARKETS[market].code+" candles...");
-try{
-let a=parseCandles(await request(url("kline")));
-if(TF[timeframe].aggregate)a=aggregate(a);
-if(a.length<10)throw Error("Not enough valid candles received.");
-candles=a;series.setData(a);chart.timeScale().fitContent();
-$("connection").textContent="CANDLES READY";$("connection").className="green";
-await loadQuote();
-msg("Loaded "+a.length+" candles. Run market analysis.");
-}catch(e){
-$("connection").textContent="DATA ERROR";$("connection").className="red";msg("Chart error: "+e.message);
-}finally{isLoading=false;}
+  if(isLoading)return;
+  isLoading=true;updateSelection();clearAnalysis();candles=[];currentPrice=null;
+  series.setData([]);$("livePrice").textContent="--";
+  $("connection").textContent="CONNECTING";$("connection").className="gold";
+  msg("Loading "+MARKETS[market].code+" candles...");
+  try{
+    let a=parseCandles(await request(url("kline")));
+    if(TF[timeframe].aggregate)a=aggregate(a);
+    if(a.length<10)throw Error("Not enough valid candles received.");
+    candles=a;series.setData(a);chart.timeScale().fitContent();
+    $("connection").textContent="CANDLES READY";$("connection").className="green";
+    await loadQuote();
+    runAnalysis();
+    msg("Loaded "+a.length+" candles. Analysis updated.");
+  }catch(e){
+    $("connection").textContent="DATA ERROR";$("connection").className="red";msg("Chart error: "+e.message);
+  }finally{isLoading=false;}
 }
 async function loadQuote(){
-try{
-const j=await request(url("quote"));
-const p=findPrice(j);
-if(p===null)throw Error("Price field not found in API response.");
-currentPrice=p;$("livePrice").textContent=fmt(p);
-$("connection").textContent="CONNECTED";$("connection").className="green";
-$("lastUpdate").textContent=new Date().toLocaleTimeString();
-if(candles.length){
-const sec=TF[timeframe].seconds,t=Math.floor(Date.now()/1000/sec)*sec;
-const last=candles[candles.length-1];
-if(t===last.time){
-const next={...last,high:Math.max(last.high,p),low:Math.min(last.low,p),close:p};
-candles[candles.length-1]=next;series.update(next);
-}else if(t>last.time){
-const next={time:t,open:last.close,high:Math.max(last.close,p),low:Math.min(last.close,p),close:p};
-candles.push(next);if(candles.length>500)candles.shift();series.update(next);
-}
-}
-}catch(e){
-$("connection").textContent="QUOTE ERROR";$("connection").className="red";
-$("livePrice").textContent="UNAVAILABLE";msg("Live quote error: "+e.message);
-}
+  try{
+    const j=await request(url("quote"));
+    const p=findPrice(j);
+    if(p===null)throw Error("Price field not found in API response.");
+    currentPrice=p;$("livePrice").textContent=fmt(p);
+    $("connection").textContent="CONNECTED";$("connection").className="green";
+    $("lastUpdate").textContent=new Date().toLocaleTimeString();
+    if(candles.length){
+      const sec=TF[timeframe].seconds,t=Math.floor(Date.now()/1000/sec)*sec;
+      const last=candles[candles.length-1];
+      if(t===last.time){
+        const next={...last,high:Math.max(last.high,p),low:Math.min(last.low,p),close:p};
+        candles[candles.length-1]=next;series.update(next);
+      }else if(t>last.time){
+        const next={time:t,open:last.close,high:Math.max(last.close,p),low:Math.min(last.close,p),close:p};
+        candles.push(next);if(candles.length>500)candles.shift();series.update(next);
+      }
+      renderCanvasOverlays();
+    }
+  }catch(e){
+    $("connection").textContent="QUOTE ERROR";$("connection").className="red";
+    $("livePrice").textContent="UNAVAILABLE";msg("Live quote error: "+e.message);
+  }
 }
 function emaValues(a,n){
-let v=a[0].close,k=2/(n+1),out=[];
-a.forEach((c,i)=>{v=i===0?c.close:c.close*k+v*(1-k);if(i>=n-1)out.push({time:c.time,value:v});});
-return out;
+  let v=a[0].close,k=2/(n+1),out=[];
+  a.forEach((c,i)=>{v=i===0?c.close:c.close*k+v*(1-k);if(i>=n-1)out.push({time:c.time,value:v});});
+  return out;
 }
 function emaLast(a,n){return emaValues(a,n).at(-1)?.value??a.at(-1).close;}
 function pivots(a,left=3,right=3){
-const highs=[],lows=[];
-for(let i=left;i<a.length-right;i++){
-let hi=true,lo=true;
-for(let j=i-left;j<=i+right;j++){
-if(j===i)continue;
-if(a[j].high>=a[i].high)hi=false;
-if(a[j].low<=a[i].low)lo=false;
-}
-if(hi)highs.push({i,time:a[i].time,price:a[i].high});
-if(lo)lows.push({i,time:a[i].time,price:a[i].low});
-}
-return {highs,lows};
+  const highs=[],lows=[];
+  for(let i=left;i<a.length-right;i++){
+    let hi=true,lo=true;
+    for(let j=i-left;j<=i+right;j++){
+      if(j===i)continue;
+      if(a[j].high>=a[i].high)hi=false;
+      if(a[j].low<=a[i].low)lo=false;
+    }
+    if(hi)highs.push({i,time:a[i].time,price:a[i].high});
+    if(lo)lows.push({i,time:a[i].time,price:a[i].low});
+  }
+  return {highs,lows};
 }
 function findZones(a){
-const out=[];
-for(let i=2;i<a.length;i++){
-const x=a[i-2],z=a[i];
-if(x.high<z.low){
-const top=z.low,bottom=x.high;
-const mitigated=a.slice(i+1).some(c=>c.low<=top);
-out.push({type:"FVG",direction:"BULLISH",top,bottom,time:z.time,mitigated});
-}
-if(x.low>z.high){
-const top=x.low,bottom=z.high;
-const mitigated=a.slice(i+1).some(c=>c.high>=bottom);
-out.push({type:"FVG",direction:"BEARISH",top,bottom,time:z.time,mitigated});
-}
-}
-for(let i=Math.max(1,a.length-35);i<a.length-1;i++){
-const prev=a[i-1],c=a[i],next=a[i+1];
-const bull=prev.close<prev.open&&next.close>next.open&&next.close>c.high&&next.close>prev.high;
-const bear=prev.close>prev.open&&next.close<next.open&&next.close<c.low&&next.close<prev.low;
-if(bull)out.push({type:"ORDER BLOCK",direction:"BULLISH",top:c.high,bottom:c.low,time:c.time,mitigated:a.slice(i+2).some(x=>x.low<=c.high&&x.high>=c.low)});
-if(bear)out.push({type:"ORDER BLOCK",direction:"BEARISH",top:c.high,bottom:c.low,time:c.time,mitigated:a.slice(i+2).some(x=>x.high>=c.low&&x.low<=c.high)});
-}
-return out.slice(-40);
-}
-function priceLine(price,title,color){
-if(!Number.isFinite(price))return;
-overlayLines.push(series.createPriceLine({price,color,lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title}));
+  const out=[];
+  for(let i=2;i<a.length;i++){
+    const x=a[i-2],z=a[i];
+    if(x.high<z.low){
+      const top=z.low,bottom=x.high;
+      out.push({type:"FVG",direction:"BULLISH",top,bottom,time:z.time,mitigated:a.slice(i+1).some(c=>c.low<=top)});
+    }
+    if(x.low>z.high){
+      const top=x.low,bottom=z.high;
+      out.push({type:"FVG",direction:"BEARISH",top,bottom,time:z.time,mitigated:a.slice(i+1).some(c=>c.high>=bottom)});
+    }
+  }
+  for(let i=Math.max(1,a.length-35);i<a.length-1;i++){
+    const prev=a[i-1],c=a[i],next=a[i+1];
+    const bull=prev.close<prev.open&&next.close>next.open&&next.close>c.high&&next.close>prev.high;
+    const bear=prev.close>prev.open&&next.close<next.open&&next.close<c.low&&next.close<prev.low;
+    if(bull)out.push({type:"ORDER BLOCK",direction:"BULLISH",top:c.high,bottom:c.low,time:c.time,mitigated:a.slice(i+2).some(x=>x.low<=c.high&&x.high>=c.low)});
+    if(bear)out.push({type:"ORDER BLOCK",direction:"BEARISH",top:c.high,bottom:c.low,time:c.time,mitigated:a.slice(i+2).some(x=>x.high>=c.low&&x.low<=c.high)});
+  }
+  return out.slice(-40);
 }
 function renderLayers(a){
-removeOverlays();
-const fastN=Math.max(2,Number($("emaFast").value)||9);
-const slowN=Math.max(2,Number($("emaSlow").value)||21);
-if(layerState.ema){emaFastLine.setData(emaValues(a,fastN));emaSlowLine.setData(emaValues(a,slowN));}
-const events=analysisResult.events;
-if(layerState.bos)events.filter(x=>x.type==="BOS").forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#36a6ff",shape:x.direction==="BULLISH"?"arrowUp":"arrowDown",text:"BOS "+x.direction}));
-if(layerState.choch)events.filter(x=>x.type==="CHoCH").forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#f5c451",shape:"circle",text:"CHoCH "+x.direction}));
-if(layerState.sweep)events.filter(x=>x.type==="SWEEP").forEach(x=>markers.push({time:x.time,position:x.direction==="SELL-SIDE"?"belowBar":"aboveBar",color:"#ff9f43",shape:"arrowDown",text:x.direction+" SWEEP"}));
-if(layerState.fvg)zones.filter(x=>x.type==="FVG"&&!x.mitigated).slice(-5).forEach(z=>{priceLine(z.top,"FVG TOP","#a78bfa");priceLine(z.bottom,"FVG BOTTOM","#a78bfa");});
-if(layerState.ob)zones.filter(x=>x.type==="ORDER BLOCK"&&!x.mitigated).slice(-3).forEach(z=>{priceLine(z.top,"OB TOP","#20d69b");priceLine(z.bottom,"OB BOTTOM","#20d69b");});
-markers.sort((x,y)=>x.time-y.time);series.setMarkers(markers);
+  markers=[];
+  const fastN=Math.max(2,Number($("emaFast").value)||9);
+  const slowN=Math.max(2,Number($("emaSlow").value)||21);
+  if(layerState.ema){emaFastLine.setData(emaValues(a,fastN));emaSlowLine.setData(emaValues(a,slowN));}
+  else{emaFastLine.setData([]);emaSlowLine.setData([]);}
+  const events=analysisResult.events;
+  if(layerState.bos)events.filter(x=>x.type==="BOS").slice(-5).forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#38a5ff",shape:x.direction==="BULLISH"?"arrowUp":"arrowDown",text:"BOS"}));
+  if(layerState.choch)events.filter(x=>x.type==="CHoCH").slice(-4).forEach(x=>markers.push({time:x.time,position:x.direction==="BULLISH"?"belowBar":"aboveBar",color:"#1fd398",shape:"circle",text:"CHoCH"}));
+  if(layerState.sweep)events.filter(x=>x.type==="SWEEP").slice(-3).forEach(x=>markers.push({time:x.time,position:x.direction==="SELL-SIDE"?"belowBar":"aboveBar",color:"#a78bfa",shape:"arrowDown",text:"SWEEP"}));
+  markers.sort((x,y)=>x.time-y.time);series.setMarkers(markers);
+  renderCanvasOverlays();
 }
 function renderZones(){
-$("zones").innerHTML=zones.length?zones.slice(-20).reverse().map(z=>
-`<tr><td>${z.type}</td><td class="${z.direction==="BULLISH"?"green":"red"}">${z.direction}</td><td>${fmt(z.top)}</td><td>${fmt(z.bottom)}</td><td class="${z.mitigated?"gold":"green"}">${z.mitigated?"MITIGATED":"UNMITIGATED"}</td></tr>`
-).join(""):'<tr><td colspan="5">No zones detected in this candle sample.</td></tr>';
+  $("zones").innerHTML=zones.length?zones.slice(-20).reverse().map(z=>
+    `<tr><td>${z.type}</td><td class="${z.direction==="BULLISH"?"green":"red"}">${z.direction}</td><td>${fmt(z.top)}</td><td>${fmt(z.bottom)}</td><td class="${z.mitigated?"gold":"green"}">${z.mitigated?"MITIGATED":"UNMITIGATED"}</td></tr>`
+  ).join(""):'<tr><td colspan="5">No zones detected in this candle sample.</td></tr>';
+}
+function updateReportPanel(d){
+  $("aiReportPanel").innerHTML=`
+    <div class="report-title">AI Analysis Report</div>
+    <div class="report-item"><span class="report-k">MARKET STRUCTURE</span>${d.trend} · ${d.structure}</div>
+    <div class="report-item"><span class="report-k">SMART MONEY CONCEPTS</span>${d.sweep} · ${d.bos?`BOS ${d.bos.direction}`:"No recent BOS"}</div>
+    <div class="report-item"><span class="report-k">ICT ANALYSIS</span>${d.pd} · Range ${fmt(d.lo)} – ${fmt(d.hi)}</div>
+    <div class="report-item"><span class="report-k">ORDER BLOCKS</span>Bullish: ${d.bullOB?`${fmt(d.bullOB.bottom)}–${fmt(d.bullOB.top)}`:"None"} · Bearish: ${d.bearOB?`${fmt(d.bearOB.bottom)}–${fmt(d.bearOB.top)}`:"None"}</div>
+    <div class="report-item"><span class="report-k">FAIR VALUE GAPS</span>Bullish: ${d.bullFVG?`${fmt(d.bullFVG.bottom)}–${fmt(d.bullFVG.top)}`:"None"} · Bearish: ${d.bearFVG?`${fmt(d.bearFVG.bottom)}–${fmt(d.bearFVG.top)}`:"None"}</div>
+    <div class="report-item"><span class="report-k">LIQUIDITY & CHOCH</span>${d.sweep} · CHoCH: ${d.choch?d.choch.direction:"None"}</div>
+    <div class="report-item"><span class="report-k">SUPPORT / RESISTANCE</span>Support ${fmt(d.lo)} · Resistance ${fmt(d.hi)}</div>
+    <div class="report-item"><span class="report-k">TRADE SETUP</span>${d.trade.side} · Entry ${d.trade.entry} · SL ${d.trade.sl} · TP ${d.trade.tp}</div>
+    <div class="report-item"><span class="report-k">RISK MANAGEMENT</span>R:R 1:3 target · Risk ≤ 1%</div>
+    <div class="report-item"><span class="report-k">CONFIDENCE</span><span class="green">${d.confidence}</span> (Algorithmic estimate)</div>`;
 }
 function runAnalysis(){
-const a=candles;
-if(a.length<35){msg("Need at least 35 candles. Please wait.");return;}
-const last=a.at(-1),fastN=Math.max(2,Number($("emaFast").value)||9),slowN=Math.max(2,Number($("emaSlow").value)||21);
-const fast=emaLast(a,fastN),slow=emaLast(a,slowN);
-const trend=fast>slow?"BULLISH":fast<slow?"BEARISH":"SIDEWAYS";
-const pp=pivots(a),events=[];
-let structure="RANGE / CONSOLIDATION",lastBreak=null;
-let direction="NEUTRAL";
-for(let i=0;i<a.length;i++){
-const c=a[i];
-const prevHigh=pp.highs.filter(x=>x.i<i).at(-1);
-const prevLow=pp.lows.filter(x=>x.i<i).at(-1);
-if(prevHigh&&c.close>prevHigh.price){
-const type=direction==="BEARISH"?"CHoCH":"BOS";
-events.push({type,direction:"BULLISH",time:c.time,level:prevHigh.price});
-direction="BULLISH";lastBreak=type+" BULLISH";structure="BULLISH STRUCTURE";
-}
-if(prevLow&&c.close<prevLow.price){
-const type=direction==="BULLISH"?"CHoCH":"BOS";
-events.push({type,direction:"BEARISH",time:c.time,level:prevLow.price});
-direction="BEARISH";lastBreak=type+" BEARISH";structure="BEARISH STRUCTURE";
-}
-}
-const recent=events.filter(x=>x.time>=a[Math.max(0,a.length-25)].time);
-const bos=recent.filter(x=>x.type==="BOS").at(-1);
-const choch=recent.filter(x=>x.type==="CHoCH").at(-1);
-const lastHigh=pp.highs.filter(x=>x.i<a.length-1).at(-1);
-const lastLow=pp.lows.filter(x=>x.i<a.length-1).at(-1);
-let sweep="NO CLEAR SWEEP";
-if(lastHigh&&last.high>lastHigh.price&&last.close<lastHigh.price){
-sweep="BUY-SIDE LIQUIDITY SWEPT";
-events.push({type:"SWEEP",direction:"BUY-SIDE",time:last.time,level:lastHigh.price});
-}
-if(lastLow&&last.low<lastLow.price&&last.close>lastLow.price){
-sweep="SELL-SIDE LIQUIDITY SWEPT";
-events.push({type:"SWEEP",direction:"SELL-SIDE",time:last.time,level:lastLow.price});
-}
-const hi=Math.max(...a.slice(-50).map(x=>x.high));
-const lo=Math.min(...a.slice(-50).map(x=>x.low));
-const mid=(hi+lo)/2,pd=last.close>mid?"PREMIUM":"DISCOUNT";
-zones=findZones(a);
-analysisResult={events,trend,bos,choch,sweep,structure,fast,slow};
-$("analysisCards").innerHTML=`
-<div class="tile">MARKET TREND<b class="${trend==="BULLISH"?"green":trend==="BEARISH"?"red":"gold"}">${trend}</b></div>
-<div class="tile">MARKET STRUCTURE<b>${structure}</b></div>
-<div class="tile">LATEST BREAK<b>${lastBreak||"NO RECENT BREAK"}</b></div>
-<div class="tile">LIQUIDITY<b>${sweep}</b></div>
-<div class="tile">EMA ${fastN} / ${slowN}<b>${fmt(fast)} / ${fmt(slow)}</b></div>
-<div class="tile">PRICE ZONE<b>${pd}</b></div>`;
-$("analysisText").innerHTML=`<b>Market:</b> ${MARKETS[market].code} · ${timeframe}<br>
-<b>Last candle close:</b> ${fmt(last.close)}<br>
-<b>Trend:</b> ${trend}<br><b>Market structure:</b> ${structure}<br>
-<b>Latest BOS:</b> ${bos?bos.direction:"None detected"}<br>
-<b>Latest CHoCH:</b> ${choch?choch.direction:"None detected"}<br>
-<b>Liquidity:</b> ${sweep}<br><b>EMA ${fastN}:</b> ${fmt(fast)}<br>
-<b>EMA ${slowN}:</b> ${fmt(slow)}<br>
-<b>50-candle dealing range:</b> ${fmt(lo)} – ${fmt(hi)}<br>
-<b>Midpoint:</b> ${fmt(mid)} · <b>Current zone:</b> ${pd}<br>
-<b>Detected zones:</b> ${zones.length}<br>
-<span class="muted">SMC/ICT detections are algorithmic estimates, not verified institutional order flow.</span>`;
-renderZones();renderLayers(a);buildTrade(last,trend,bos,choch,zones);
-msg("Analysis completed for "+MARKETS[market].code+" · "+timeframe);
+  const a=candles;
+  if(a.length<35){msg("Need at least 35 candles. Please wait.");return;}
+  const last=a.at(-1),fastN=Math.max(2,Number($("emaFast").value)||9),slowN=Math.max(2,Number($("emaSlow").value)||21);
+  const fast=emaLast(a,fastN),slow=emaLast(a,slowN);
+  const trend=fast>slow?"BULLISH":fast<slow?"BEARISH":"SIDEWAYS";
+  const pp=pivots(a),events=[];
+  let structure="RANGE / CONSOLIDATION",lastBreak=null,direction="NEUTRAL";
+  for(let i=0;i<a.length;i++){
+    const c=a[i];
+    const prevHigh=pp.highs.filter(x=>x.i<i).at(-1);
+    const prevLow=pp.lows.filter(x=>x.i<i).at(-1);
+    if(prevHigh&&c.close>prevHigh.price){
+      const type=direction==="BEARISH"?"CHoCH":"BOS";
+      events.push({type,direction:"BULLISH",time:c.time,level:prevHigh.price});
+      direction="BULLISH";lastBreak=type+" BULLISH";structure="BULLISH STRUCTURE";
+    }
+    if(prevLow&&c.close<prevLow.price){
+      const type=direction==="BULLISH"?"CHoCH":"BOS";
+      events.push({type,direction:"BEARISH",time:c.time,level:prevLow.price});
+      direction="BEARISH";lastBreak=type+" BEARISH";structure="BEARISH STRUCTURE";
+    }
+  }
+  const recent=events.filter(x=>x.time>=a[Math.max(0,a.length-25)].time);
+  const bos=recent.filter(x=>x.type==="BOS").at(-1);
+  const choch=recent.filter(x=>x.type==="CHoCH").at(-1);
+  const lastHigh=pp.highs.filter(x=>x.i<a.length-1).at(-1);
+  const lastLow=pp.lows.filter(x=>x.i<a.length-1).at(-1);
+  let sweep="NO CLEAR SWEEP";
+  if(lastHigh&&last.high>lastHigh.price&&last.close<lastHigh.price){
+    sweep="BUY-SIDE LIQUIDITY SWEPT";
+    events.push({type:"SWEEP",direction:"BUY-SIDE",time:last.time,level:lastHigh.price});
+  }
+  if(lastLow&&last.low<lastLow.price&&last.close>last.price){
+    sweep="SELL-SIDE LIQUIDITY SWEPT";
+    events.push({type:"SWEEP",direction:"SELL-SIDE",time:last.time,level:lastLow.price});
+  }
+  const hi=Math.max(...a.slice(-50).map(x=>x.high));
+  const lo=Math.min(...a.slice(-50).map(x=>x.low));
+  const mid=(hi+lo)/2,pd=last.close>mid?"PREMIUM":"DISCOUNT";
+  zones=findZones(a);
+
+  const eqLevels=[];
+  const h2=pp.highs.slice(-2);
+  if(h2.length===2&&Math.abs(h2[0].price-h2[1].price)/h2[0].price<0.004){
+    eqLevels.push({t1:h2[0].time,t2:h2[1].time,price:(h2[0].price+h2[1].price)/2,label:"Equal Highs"});
+  }
+  const l2=pp.lows.slice(-2);
+  if(l2.length===2&&Math.abs(l2[0].price-l2[1].price)/l2[0].price<0.004){
+    eqLevels.push({t1:l2[0].time,t2:l2[1].time,price:(l2[0].price+l2[1].price)/2,label:"Equal Lows"});
+  }
+  const trendline=l2.length===2?[l2[0],l2[1]]:null;
+
+  analysisResult={events,trend,bos,choch,sweep,structure,fast,slow,dealingRange:{lo,hi,mid},eqLevels,trendline};
+  $("analysisBadge").textContent="Analysis: Complete ✓";
+  $("analysisCards").innerHTML=`
+    <div class="tile">MARKET TREND<b class="${trend==="BULLISH"?"green":trend==="BEARISH"?"red":"gold"}">${trend}</b></div>
+    <div class="tile">MARKET STRUCTURE<b>${structure}</b></div>
+    <div class="tile">LATEST BREAK<b>${lastBreak||"NO RECENT BREAK"}</b></div>
+    <div class="tile">LIQUIDITY<b>${sweep}</b></div>
+    <div class="tile">EMA ${fastN} / ${slowN}<b>${fmt(fast)} / ${fmt(slow)}</b></div>
+    <div class="tile">PRICE ZONE<b>${pd}</b></div>`;
+  $("analysisText").innerHTML=`<b>Market:</b> ${MARKETS[market].code} · ${timeframe}<br>
+    <b>Last candle close:</b> ${fmt(last.close)} · <b>50-candle range:</b> ${fmt(lo)} – ${fmt(hi)} (${pd})<br>
+    <span class="muted">SMC/ICT detections are algorithmic estimates, not verified institutional order flow.</span>`;
+  renderZones();renderLayers(a);
+  const trade=buildTrade(last,trend,bos,choch,zones);
+  const bullOB=zones.filter(x=>x.type==="ORDER BLOCK"&&x.direction==="BULLISH"&&!x.mitigated).at(-1);
+  const bearOB=zones.filter(x=>x.type==="ORDER BLOCK"&&x.direction==="BEARISH"&&!x.mitigated).at(-1);
+  const bullFVG=zones.filter(x=>x.type==="FVG"&&x.direction==="BULLISH"&&!x.mitigated).at(-1);
+  const bearFVG=zones.filter(x=>x.type==="FVG"&&x.direction==="BEARISH"&&!x.mitigated).at(-1);
+  const confidence=Math.min(0.92,0.55+(bos?0.12:0)+(choch?0.08:0)+(sweep!=="NO CLEAR SWEEP"?0.1:0)).toFixed(2);
+  updateReportPanel({trend,structure,sweep,pd,hi,lo,bos,choch,bullOB,bearOB,bullFVG,bearFVG,trade,confidence});
+  msg("Analysis completed for "+MARKETS[market].code+" · "+timeframe);
 }
 function buildTrade(last,trend,bos,choch,z){
-let side="NO TRADE",entry=last.close,sl=null,reason="No confirmed structure break aligned with EMA trend.";
-const aligned=bos&&((trend==="BULLISH"&&bos.direction==="BULLISH")||(trend==="BEARISH"&&bos.direction==="BEARISH"));
-if(aligned){
-const relevant=z.filter(x=>x.type==="ORDER BLOCK"&&x.direction===trend&&!x.mitigated).at(-1);
-if(relevant){
-side=trend==="BULLISH"?"BUY":"SELL";
-sl=side==="BUY"?relevant.bottom:relevant.top;
-reason="Trend and BOS agree; an unmitigated same-direction order block was detected. Wait for a valid retest and confirmation before considering entry.";
-}else reason="Trend and BOS align, but no unmitigated matching Order Block was detected. No entry.";
-}
-let t1=null,t2=null,t3=null,rr="--";
-if(side!=="NO TRADE"&&Math.abs(entry-sl)>0){
-const risk=Math.abs(entry-sl);
-t1=side==="BUY"?entry+risk:entry-risk;
-t2=side==="BUY"?entry+2*risk:entry-2*risk;
-t3=side==="BUY"?entry+3*risk:entry-3*risk;rr="1:3";
-$("riskEntry").value=entry;$("riskSL").value=sl;
-}
-const rows=[["SIGNAL",side],["ENTRY",side==="NO TRADE"?"--":fmt(entry)],["STOP LOSS",sl===null?"--":fmt(sl)],["TARGET 1",t1===null?"--":fmt(t1)],["TARGET 2",t2===null?"--":fmt(t2)],["TARGET 3",t3===null?"--":fmt(t3)],["RISK / REWARD",rr]];
-$("tradeCards").innerHTML=rows.map(([k,v])=>`<div class="tile">${k}<b class="${k==="SIGNAL"?(side==="BUY"?"green":side==="SELL"?"red":"gold"):""}">${v}</b></div>`).join("");
-$("tradeReason").textContent=reason+" This is a rule-based educational estimate, not a recommendation.";
+  let side="NO TRADE",entry=last.close,sl=null,reason="No confirmed structure break aligned with EMA trend.";
+  const aligned=bos&&((trend==="BULLISH"&&bos.direction==="BULLISH")||(trend==="BEARISH"&&bos.direction==="BEARISH"));
+  if(aligned){
+    const relevant=z.filter(x=>x.type==="ORDER BLOCK"&&x.direction===trend&&!x.mitigated).at(-1);
+    if(relevant){
+      side=trend==="BULLISH"?"BUY":"SELL";
+      sl=side==="BUY"?relevant.bottom:relevant.top;
+      reason="Trend and BOS agree; an unmitigated same-direction order block was detected.";
+    }else reason="Trend and BOS align, but no unmitigated matching Order Block was detected.";
+  }
+  let t1=null,t2=null,t3=null,rr="--";
+  if(side!=="NO TRADE"&&Math.abs(entry-sl)>0){
+    const risk=Math.abs(entry-sl);
+    t1=side==="BUY"?entry+risk:entry-risk;
+    t2=side==="BUY"?entry+2*risk:entry-2*risk;
+    t3=side==="BUY"?entry+3*risk:entry-3*risk;rr="1:3";
+    $("riskEntry").value=entry;$("riskSL").value=sl;
+  }
+  const rows=[["SIGNAL",side],["ENTRY",side==="NO TRADE"?"--":fmt(entry)],["STOP LOSS",sl===null?"--":fmt(sl)],["TARGET 1",t1===null?"--":fmt(t1)],["TARGET 2",t2===null?"--":fmt(t2)],["TARGET 3",t3===null?"--":fmt(t3)],["RISK / REWARD",rr]];
+  $("tradeCards").innerHTML=rows.map(([k,v])=>`<div class="tile">${k}<b class="${k==="SIGNAL"?(side==="BUY"?"green":side==="SELL"?"red":"gold"):""}">${v}</b></div>`).join("");
+  $("tradeReason").textContent=reason+" This is a rule-based educational estimate, not a recommendation.";
+  return {side,entry:side==="NO TRADE"?"--":fmt(entry),sl:sl===null?"--":fmt(sl),tp:t3===null?"--":fmt(t3)};
 }
 function calculateRisk(){
-const c=Number($("capital").value),p=Number($("riskPercent").value),e=Number($("riskEntry").value),s=Number($("riskSL").value),lot=Number($("contractSize").value),unit=Number($("unitValue").value);
-if(![c,p,e,s,lot,unit].every(Number.isFinite)||c<=0||p<=0||p>100||lot<=0||unit<=0||e===s){$("riskResult").innerHTML='<div class="tile red">Enter valid values.</div>';return;}
-const risk=c*p/100,units=risk/(Math.abs(e-s)*unit);
-$("riskResult").innerHTML=`<div class="tile">MAXIMUM RISK<b>${fmt(risk)}</b></div><div class="tile">LOT SIZE<b>${fmt(units/lot)}</b></div><div class="tile">POSITION UNITS<b>${fmt(units)}</b></div>`;
+  const c=Number($("capital").value),p=Number($("riskPercent").value),e=Number($("riskEntry").value),s=Number($("riskSL").value),lot=Number($("contractSize").value),unit=Number($("unitValue").value);
+  if(![c,p,e,s,lot,unit].every(Number.isFinite)||c<=0||p<=0||p>100||lot<=0||unit<=0||e===s){$("riskResult").innerHTML='<div class="tile red">Enter valid values.</div>';return;}
+  const risk=c*p/100,units=risk/(Math.abs(e-s)*unit);
+  $("riskResult").innerHTML=`<div class="tile">MAXIMUM RISK<b>${fmt(risk)}</b></div><div class="tile">LOT SIZE<b>${fmt(units/lot)}</b></div><div class="tile">POSITION UNITS<b>${fmt(units)}</b></div>`;
 }
 function countdown(){
-const s=TF[timeframe].seconds,left=s-(Math.floor(Date.now()/1000)%s);
-$("countdown").textContent="CANDLE CLOSE "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+  const s=TF[timeframe].seconds,left=s-(Math.floor(Date.now()/1000)%s);
+  $("countdown").textContent="CANDLE CLOSE "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
 }
 async function screenshotAI(){
-const f=$("screenshot").files[0];
-if(!f){$("aiStatus").textContent="Select a screenshot first.";return;}
-if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>8*1024*1024){$("aiStatus").textContent="Use PNG/JPG/WEBP under 8 MB.";return;}
-$("analyzeScreenshot").disabled=true;$("aiStatus").textContent="Sending screenshot to AI...";
-try{
-const image=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error("File read failed"));r.readAsDataURL(f);});
-const m=$("shotMarket").value,tf=$("shotTF").value;
-const r=await fetch(API+"/api/ai/screenshot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,market:MARKETS[m].code,timeframe:tf,question:$("shotQuestion").value||"Analyze using SMC, ICT and price action."})});
-const j=await r.json();if(!r.ok||j.success===false)throw Error(j.error||"AI request failed");
-$("aiResult").textContent=j.analysis||JSON.stringify(j,null,2);$("aiStatus").textContent="AI analysis completed.";
-}catch(e){$("aiStatus").textContent="AI ERROR: "+e.message;$("aiResult").textContent="Check Cloudflare Worker and AI endpoint configuration.";}
-finally{$("analyzeScreenshot").disabled=false;}
+  const f=$("screenshot").files[0];
+  if(!f){$("aiStatus").textContent="Select a screenshot first.";return;}
+  if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>8*1024*1024){$("aiStatus").textContent="Use PNG/JPG/WEBP under 8 MB.";return;}
+  $("analyzeScreenshot").disabled=true;$("aiStatus").textContent="Sending screenshot to AI...";
+  try{
+    const image=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error("File read failed"));r.readAsDataURL(f);});
+    const m=$("shotMarket").value,tf=$("shotTF").value;
+    const r=await fetch(API+"/api/ai/screenshot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,market:MARKETS[m].code,timeframe:tf,question:$("shotQuestion").value||"Analyze using SMC, ICT and price action."})});
+    const j=await r.json();if(!r.ok||j.success===false)throw Error(j.error||"AI request failed");
+    $("aiResult").textContent=j.analysis||JSON.stringify(j,null,2);$("aiStatus").textContent="AI analysis completed.";
+  }catch(e){$("aiStatus").textContent="AI ERROR: "+e.message;$("aiResult").textContent="Check Cloudflare Worker and AI endpoint configuration.";}
+  finally{$("analyzeScreenshot").disabled=false;}
 }
 document.querySelectorAll("[data-market]").forEach(b=>b.onclick=()=>{if(market!==b.dataset.market){market=b.dataset.market;loadMarket();}});
 document.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{if(timeframe!==b.dataset.tf){timeframe=b.dataset.tf;loadMarket();}});
 document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{
-const k=b.dataset.layer;layerState[k]=!layerState[k];b.classList.toggle("active",layerState[k]);
-if(candles.length){if(!analysisResult)runAnalysis();else renderLayers(candles);}
+  const k=b.dataset.layer;layerState[k]=!layerState[k];b.classList.toggle("active",layerState[k]);
+  if(candles.length){if(!analysisResult)runAnalysis();else renderLayers(candles);}
 });
 $("runAnalysis").onclick=runAnalysis;
 $("emaFast").onchange=()=>{if(candles.length&&analysisResult)runAnalysis();};
@@ -557,7 +707,7 @@ $("analyzeScreenshot").onclick=screenshotAI;
 $("zoomIn").onclick=()=>{const r=chart.timeScale().getVisibleLogicalRange();if(r){const m=(r.from+r.to)/2,s=(r.to-r.from)*.75;chart.timeScale().setVisibleLogicalRange({from:m-s/2,to:m+s/2});}};
 $("zoomOut").onclick=()=>{const r=chart.timeScale().getVisibleLogicalRange();if(r){const m=(r.from+r.to)/2,s=(r.to-r.from)*1.35;chart.timeScale().setVisibleLogicalRange({from:m-s/2,to:m+s/2});}};
 $("resetChart").onclick=()=>chart.timeScale().fitContent();
-window.addEventListener("resize",()=>chart.applyOptions({width:$("chart").clientWidth,height:$("chart").clientHeight}));
+window.addEventListener("resize",()=>{chart.applyOptions({width:chartBox.clientWidth,height:chartBox.clientHeight});renderCanvasOverlays();});
 updateSelection();loadMarket();countdown();
 setInterval(countdown,1000);
 setInterval(()=>{if(!isLoading)loadQuote();},15000);
